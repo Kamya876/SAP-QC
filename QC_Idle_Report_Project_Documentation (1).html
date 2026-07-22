@@ -1,0 +1,1777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Equipment Idle Inspection &amp; QC Integration — Project Documentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0B0F14;
+  --panel:#111823;
+  --panel-2:#0E141D;
+  --border:#212B38;
+  --text:#D7DEE7;
+  --muted:#7C8AA0;
+  --muted-2:#57657A;
+  --teal:#5FC9B3;
+  --amber:#E3A857;
+  --rose:#E0637A;
+  --kw:#C79FEA;
+  --str:#E3C48D;
+  --cmt:#5C7A6B;
+  --ann:#7FB6E0;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:'IBM Plex Sans',-apple-system,sans-serif;
+  font-size:15px; line-height:1.65;
+}
+::selection{background:rgba(95,201,179,.25)}
+h1,h2,h3,h4{font-family:'Space Grotesk','IBM Plex Sans',sans-serif; font-weight:600; letter-spacing:-0.01em; color:#F1F5F9}
+a{color:var(--teal); text-decoration:none}
+a:hover{text-decoration:underline}
+code, .mono{font-family:'IBM Plex Mono',monospace}
+
+/* ---- layout ---- */
+.wrap{display:grid; grid-template-columns:272px 1fr; min-height:100vh}
+.sidebar{
+  position:sticky; top:0; align-self:start; height:100vh; overflow-y:auto;
+  background:var(--panel-2); border-right:1px solid var(--border);
+  padding:28px 20px;
+}
+.brand{display:flex; align-items:center; gap:10px; margin-bottom:6px}
+.brand .chip{
+  width:30px;height:30px;border-radius:7px;background:linear-gradient(135deg,var(--teal),var(--amber));
+  display:flex;align-items:center;justify-content:center;font-weight:700;color:#0B0F14;font-family:'IBM Plex Mono',monospace;font-size:13px;
+}
+.brand-name{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:15px; color:#F1F5F9}
+.brand-sub{color:var(--muted-2); font-size:11.5px; margin:2px 0 22px 0; text-transform:uppercase; letter-spacing:.08em}
+
+.nav-group{margin-bottom:18px}
+.nav-label{font-size:11px; text-transform:uppercase; letter-spacing:.09em; color:var(--muted-2); margin:0 0 8px 2px; font-weight:600}
+.nav-group a{
+  display:block; padding:7px 10px; border-radius:6px; color:var(--muted); font-size:13.5px;
+  border-left:2px solid transparent; margin-bottom:1px;
+}
+.nav-group a:hover{background:rgba(95,201,179,.06); color:var(--text); text-decoration:none; border-left-color:var(--teal)}
+.nav-group a .tag{
+  float:right; font-family:'IBM Plex Mono',monospace; font-size:9.5px; color:var(--muted-2);
+  border:1px solid var(--border); padding:1px 5px; border-radius:4px;
+}
+
+.main{padding:56px 64px 120px; max-width:1080px}
+.eyebrow{
+  font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--amber); letter-spacing:.12em;
+  text-transform:uppercase; margin-bottom:14px;
+}
+.title{font-size:38px; margin:0 0 14px; max-width:820px}
+.lede{color:var(--muted); font-size:16px; max-width:680px; margin-bottom:28px}
+
+.meta-row{display:flex; flex-wrap:wrap; gap:10px; margin-bottom:48px}
+.meta-pill{
+  border:1px solid var(--border); background:var(--panel); border-radius:20px;
+  padding:6px 14px; font-size:12.5px; color:var(--muted); display:flex; gap:6px; align-items:center;
+}
+.meta-pill b{color:var(--text); font-weight:600}
+
+section{margin:64px 0}
+section h2{
+  font-size:22px; margin:0 0 6px; padding-top:8px; border-top:1px solid var(--border); padding-top:24px;
+  display:flex; align-items:center; gap:10px;
+}
+section h2 .num{color:var(--muted-2); font-family:'IBM Plex Mono',monospace; font-size:14px; font-weight:400}
+section h3{font-size:16px; margin:28px 0 10px; color:var(--teal); font-family:'IBM Plex Mono',monospace; font-weight:500}
+section p{color:#B9C4D2; max-width:760px}
+section ul{color:#B9C4D2; max-width:760px; padding-left:20px}
+section li{margin-bottom:6px}
+
+.card{
+  background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:20px 22px; margin:16px 0;
+}
+.card-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:20px 0}
+@media (max-width:900px){.card-grid{grid-template-columns:1fr}}
+.field{border:1px solid var(--border); border-radius:8px; padding:12px 14px; background:var(--panel-2)}
+.field .k{font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--amber); text-transform:uppercase; letter-spacing:.06em}
+.field .v{font-size:13.5px; color:var(--text); margin-top:4px}
+
+.pillbar{display:flex; gap:8px; flex-wrap:wrap; margin:14px 0}
+.pill{
+  font-family:'IBM Plex Mono',monospace; font-size:11px; padding:4px 10px; border-radius:5px;
+  border:1px solid var(--border); color:var(--muted);
+}
+.pill.on{color:var(--teal); border-color:rgba(95,201,179,.4); background:rgba(95,201,179,.06)}
+
+/* editor / code window */
+.editor{
+  border:1px solid var(--border); border-radius:10px; overflow:hidden; margin:18px 0 28px;
+  background:#0D1319; box-shadow:0 12px 30px -18px rgba(0,0,0,.6);
+}
+.editor-tab{
+  display:flex; align-items:center; gap:10px; padding:10px 16px;
+  background:var(--panel); border-bottom:1px solid var(--border);
+}
+.editor-tab .dot{width:9px;height:9px;border-radius:50%; background:var(--teal); box-shadow:0 0 0 3px rgba(95,201,179,.12)}
+.editor-tab .fname{font-family:'IBM Plex Mono',monospace; font-size:12.5px; color:#DCE6EF}
+.editor-tab .badge{
+  margin-left:auto; font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.06em;
+  color:var(--amber); border:1px solid rgba(227,168,87,.35); padding:2px 8px; border-radius:20px; text-transform:uppercase;
+}
+pre.code{
+  margin:0; padding:16px 0; overflow-x:auto; font-size:12.6px; line-height:1.65;
+  max-height:560px; overflow-y:auto;
+}
+pre.code code{white-space:pre; display:block}
+.ln{
+  display:inline-block; width:40px; text-align:right; margin-right:18px; padding-right:10px;
+  color:var(--muted-2); user-select:none; border-right:1px solid var(--border);
+}
+.k{color:var(--kw)}
+.s{color:var(--str)}
+.c{color:var(--cmt); font-style:italic}
+.a{color:var(--ann)}
+
+/* flow diagram */
+.flow{width:100%; height:auto; margin:10px 0 30px}
+.flow-node rect{fill:var(--panel); stroke:var(--border)}
+.flow-label{fill:var(--text); font-family:'IBM Plex Sans',sans-serif; font-size:12px}
+.flow-sub{fill:var(--muted); font-family:'IBM Plex Mono',monospace; font-size:9.5px}
+.flow-arrow{stroke:var(--muted-2); stroke-width:1.4; fill:none; marker-end:url(#arrowhead)}
+.flow-arrow.warn{stroke:var(--rose)}
+.flow-arrow.ok{stroke:var(--teal)}
+
+footer{
+  border-top:1px solid var(--border); margin-top:80px; padding-top:24px; color:var(--muted-2); font-size:12.5px;
+}
+
+@media (max-width:860px){
+  .wrap{grid-template-columns:1fr}
+  .sidebar{position:relative; height:auto}
+  .main{padding:32px 20px 80px}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="chip">Z</div>
+      <div class="brand-name">QC Idle Report</div>
+    </div>
+    <div class="brand-sub">Internal Engineering Documentation</div>
+    
+<div class="nav-group">
+  <div class="nav-label">Start Here</div>
+  <a href="#overview">Overview</a>
+  <a href="#architecture">Architecture</a>
+  <a href="#data-flow">Data Flow</a>
+</div>
+<div class="nav-group">
+  <div class="nav-label">Core Class</div>
+  <a href="#handler-def">ZCL_ENV_ALV_HANDLER <span class="tag">DEF</span></a>
+  <a href="#handler-impl">ZCL_ENV_ALV_HANDLER <span class="tag">IMPL</span></a>
+</div>
+<div class="nav-group">
+  <div class="nav-label">Reports</div>
+  <a href="#zenv-ideal-alv">ZENV_IDEAL_ALV <span class="tag">RPT</span></a>
+  <a href="#zqc-idle-auto">ZQC_IDLE_AUTO <span class="tag">RPT</span></a>
+  <a href="#zqcrp-admin-ins">ZQCRP_ADMIN_INS <span class="tag">RPT</span></a>
+</div>
+<div class="nav-group">
+  <div class="nav-label">CDS Views</div>
+  <a href="#zenv-emp-cds">ZENV_EMP_CDS <span class="tag">CDS</span></a>
+  <a href="#zenv-belp-agg">ZENV_BELP_AGG <span class="tag">CDS</span></a>
+  <a href="#zqc-equip-fitness">ZQC_EQUIP_FITNESS <span class="tag">CDS</span></a>
+  <a href="#zqc-equip-cds-view">ZQC_EQUIP_CDS_VIEW <span class="tag">CDS</span></a>
+  <a href="#zqc-qpgt-cds">ZQC_QPGT_CDS <span class="tag">CDS</span></a>
+</div>
+<div class="nav-group">
+  <div class="nav-label">Table Function</div>
+  <a href="#zqc-qpct-tf">ZQC_QPCT_TF <span class="tag">TF</span></a>
+</div>
+<div class="nav-group">
+  <div class="nav-label">Notes</div>
+  <a href="#security">Security &amp; Access</a>
+  <a href="#glossary">Field Glossary</a>
+</div>
+
+  </aside>
+
+  <main class="main">
+    <div class="eyebrow">SAP · ABAP / CDS · Equipment Quality Control</div>
+    <h1 class="title">Equipment Idle Inspection &amp; QC Integration</h1>
+    <p class="lede">
+      A reference build of the ALV handler, reports, and CDS views that drive the equipment
+      idle-inspection workflow — from selection screen to BAPI update to external QC API to
+      audit log. Kept here for my own future reference.
+    </p>
+    <div class="meta-row">
+      <div class="meta-pill">Module <b>&nbsp;SAP PM / Equipment QC</b></div>
+      <div class="meta-pill">Stack <b>&nbsp;ABAP OO · CDS · ALV · HTTP</b></div>
+      <div class="meta-pill">Last edited <b>&nbsp;09 Feb 2026</b></div>
+      <div class="meta-pill">Status <b>&nbsp;Personal reference copy</b></div>
+    </div>
+
+    
+<section id="overview">
+  <h2><span class="num">00</span> Overview</h2>
+  <p>
+    This module automates the <b>equipment idle / re-inspection workflow</b> in SAP PM.
+    Equipment that has been sitting unused past a minimum aging period is surfaced in an
+    ALV report, validated, moved through an activity-type change via a rental-object BAPI,
+    and mirrored out to an external quality-control (QC) system over HTTP. Every attempt,
+    successful or not, is written to a custom log table for traceability.
+  </p>
+  <div class="card-grid">
+    <div class="field"><div class="k">Core object</div><div class="v">ZCL_ENV_ALV_HANDLER (class)</div></div>
+    <div class="field"><div class="k">Entry points</div><div class="v">ZENV_IDEAL_ALV (interactive), ZQC_IDLE_AUTO (batch)</div></div>
+    <div class="field"><div class="k">Downstream BAPI</div><div class="v">/SAPCEM/SHIPDOC_CHANGE</div></div>
+    <div class="field"><div class="k">Audit table</div><div class="v">ZPM_QC_LOG</div></div>
+  </div>
+</section>
+
+<section id="architecture">
+  <h2><span class="num">01</span> Architecture</h2>
+  <p>
+    Data is assembled through a small stack of CDS views on top of the equipment history
+    table (<code>J_3GHBEST</code>) and shipment items (<code>J_3GBELP</code>), rendered in an
+    ALV grid, and handed to the handler class either by manual row selection (toolbar button)
+    or by a scheduled/background report that walks every eligible row automatically.
+  </p>
+  <ul>
+    <li><b>Presentation:</b> <code>cl_gui_alv_grid</code> with a custom toolbar button ("Process") wired to <code>ZCL_ENV_ALV_HANDLER</code>.</li>
+    <li><b>Orchestration:</b> the handler class collects selected/eligible rows, resolves equipment master data, calls the BAPI, then calls the external API, and logs the outcome — all inside one LUW per record.</li>
+    <li><b>Integration:</b> outbound JSON is built and sent by a shared helper class, <code>ZCL_QC_COMMON</code> (referenced, not shown here since it lives outside this handler).</li>
+  </ul>
+</section>
+
+<section id="data-flow">
+  <h2><span class="num">02</span> Processing Flow</h2>
+  <p>Each eligible record moves through the same pipeline whether triggered manually from the ALV toolbar or automatically by the background report:</p>
+  
+<svg class="flow" viewBox="0 0 980 300" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrowhead" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#57657A"/>
+    </marker>
+  </defs>
+
+  <g class="flow-node"><rect x="10" y="30" width="170" height="56" rx="8"/>
+    <text x="26" y="55" class="flow-label">Selection Screen</text>
+    <text x="26" y="71" class="flow-sub">ZENV_IDEAL_ALV / ZQC_IDLE_AUTO</text></g>
+
+  <g class="flow-node"><rect x="230" y="30" width="170" height="56" rx="8"/>
+    <text x="246" y="55" class="flow-label">CDS Layer</text>
+    <text x="246" y="71" class="flow-sub">ZENV_EMP_CDS ← ZENV_BELP_AGG</text></g>
+
+  <g class="flow-node"><rect x="450" y="30" width="170" height="56" rx="8"/>
+    <text x="466" y="55" class="flow-label">ALV Grid</text>
+    <text x="466" y="71" class="flow-sub">cl_gui_alv_grid</text></g>
+
+  <g class="flow-node"><rect x="670" y="30" width="290" height="56" rx="8"/>
+    <text x="686" y="55" class="flow-label">ZCL_ENV_ALV_HANDLER</text>
+    <text x="686" y="71" class="flow-sub">toolbar · user_command · processing</text></g>
+
+  <path class="flow-arrow" d="M180,58 L230,58"/>
+  <path class="flow-arrow" d="M400,58 L450,58"/>
+  <path class="flow-arrow" d="M620,58 L670,58"/>
+
+  <g class="flow-node"><rect x="10" y="150" width="220" height="56" rx="8"/>
+    <text x="26" y="175" class="flow-label">Aging-day validation</text>
+    <text x="26" y="191" class="flow-sub">min. 7 days since last inspection</text></g>
+
+  <g class="flow-node"><rect x="260" y="150" width="200" height="56" rx="8"/>
+    <text x="276" y="175" class="flow-label">BAPI update</text>
+    <text x="276" y="191" class="flow-sub">/SAPCEM/SHIPDOC_CHANGE</text></g>
+
+  <g class="flow-node"><rect x="490" y="150" width="200" height="56" rx="8"/>
+    <text x="506" y="175" class="flow-label">External API</text>
+    <text x="506" y="191" class="flow-sub">ZCL_QC_COMMON→call_api</text></g>
+
+  <g class="flow-node"><rect x="720" y="150" width="240" height="56" rx="8"/>
+    <text x="736" y="175" class="flow-label">Commit or rollback</text>
+    <text x="736" y="191" class="flow-sub">BAPI_TRANSACTION_COMMIT/ROLLBACK</text></g>
+
+  <path class="flow-arrow" d="M815,86 L120,150"/>
+  <path class="flow-arrow" d="M230,178 L260,178"/>
+  <path class="flow-arrow ok" d="M460,178 L490,178"/>
+  <path class="flow-arrow ok" d="M690,178 L720,178"/>
+
+  <g class="flow-node"><rect x="260" y="230" width="440" height="56" rx="8"/>
+    <text x="276" y="255" class="flow-label">ZPM_QC_LOG</text>
+    <text x="276" y="271" class="flow-sub">request / response payload, HTTP status, user, tcode</text></g>
+
+  <path class="flow-arrow" d="M840,206 L520,230"/>
+  <path class="flow-arrow warn" d="M360,206 L430,230"/>
+</svg>
+
+  <div class="pillbar">
+    <span class="pill on">Aging ≥ 7 days enforced on manual runs</span>
+    <span class="pill on">Local update task, per-record commit</span>
+    <span class="pill on">Rollback on BAPI or API failure</span>
+    <span class="pill">One log row per record, success or failure</span>
+  </div>
+</section>
+
+
+    
+<section id="handler-def">
+  <h2><span class="num">03</span> Class · ZCL_ENV_ALV_HANDLER — Definition</h2>
+  
+<p>
+  The class definition lays out the public surface used by the screen (constructor, ALV
+  binding, event handlers) and a private section holding two local structures that mirror
+  data pulled from equipment master tables and from the QC notification CDS view, plus the
+  full set of processing helper methods.
+</p>
+<div class="card">
+  <h3>Public interface</h3>
+  <ul>
+    <li><code>set_alv</code> / <code>set_data</code> — wire the grid instance and the internal table reference used everywhere else in the class.</li>
+    <li><code>on_toolbar</code> — appends the custom <b>Process</b> button to the ALV toolbar.</li>
+    <li><code>on_user_command</code> — handles the <b>PROCESS</b> and <b>AUTO</b> toolbar/menu commands.</li>
+    <li><code>auto_process_records</code> — entry point used by the background report to process every eligible row without manual selection.</li>
+  </ul>
+</div>
+
+<div class="editor">
+  <div class="editor-tab">
+    <span class="dot"></span>
+    <span class="fname">ZCL_ENV_ALV_HANDLER.clas.abap</span>
+    <span class="badge">Class Definition</span>
+  </div>
+  <pre class="code"><code><span class="ln">1</span><span class="k">CLASS</span> zcl_env_alv_handler <span class="k">DEFINITION</span> <span class="k">PUBLIC</span> FINAL <span class="k">CREATE</span> <span class="k">PUBLIC</span>.
+<span class="ln">2</span>
+<span class="ln">3</span>  <span class="k">PUBLIC</span> <span class="k">SECTION</span>.
+<span class="ln">4</span>    <span class="k">METHODS</span> <span class="k">constructor</span>.
+<span class="ln">5</span>    <span class="k">METHODS</span> set_alv <span class="k">IMPORTING</span> io_alv <span class="k">TYPE</span> <span class="k">REF</span> <span class="k">TO</span> cl_gui_alv_grid.
+<span class="ln">6</span>    <span class="k">METHODS</span> set_data <span class="k">IMPORTING</span> it_data <span class="k">TYPE</span> <span class="k">STANDARD</span> <span class="k">TABLE</span> .
+<span class="ln">7</span>    <span class="k">METHODS</span> on_toolbar <span class="k">FOR</span> <span class="k">EVENT</span> toolbar <span class="k">OF</span> cl_gui_alv_grid
+<span class="ln">8</span>      <span class="k">IMPORTING</span> e_object e_interactive.
+<span class="ln">9</span>    <span class="k">METHODS</span> on_user_command <span class="k">FOR</span> <span class="k">EVENT</span> user_command <span class="k">OF</span> cl_gui_alv_grid
+<span class="ln">10</span>      <span class="k">IMPORTING</span> e_ucomm.
+<span class="ln">11</span>    <span class="k">METHODS</span> auto_process_records.
+<span class="ln">12</span>
+<span class="ln">13</span>  <span class="k">PRIVATE</span> <span class="k">SECTION</span>.
+<span class="ln">14</span>    <span class="k">DATA</span> go_alv <span class="k">TYPE</span> <span class="k">REF</span> <span class="k">TO</span> cl_gui_alv_grid.
+<span class="ln">15</span>    <span class="k">DATA</span> gt_data <span class="k">TYPE</span> <span class="k">REF</span> <span class="k">TO</span> <span class="k">data</span>.
+<span class="ln">16</span>
+<span class="ln">17</span>    <span class="k">TYPES</span>: <span class="k">BEGIN</span> <span class="k">OF</span> ty_processing_data,
+<span class="ln">18</span>             doc_number <span class="k">TYPE</span> j_3gbelnri,
+<span class="ln">19</span>             equipment  <span class="k">TYPE</span> equnr,
+<span class="ln">20</span>             item_no    <span class="k">TYPE</span> j_3gposnri,
+<span class="ln">21</span>             tidnr      <span class="k">TYPE</span> tidnr,
+<span class="ln">22</span>             eqart      <span class="k">TYPE</span> eqart,
+<span class="ln">23</span>             eqktu      <span class="k">TYPE</span> eqktu,
+<span class="ln">24</span>             eartx      <span class="k">TYPE</span> eartx,
+<span class="ln">25</span>           <span class="k">END</span> <span class="k">OF</span> ty_processing_data.
+<span class="ln">26</span>    <span class="k">TYPES</span>: ty_processing_data_tab <span class="k">TYPE</span> <span class="k">TABLE</span> <span class="k">OF</span> ty_processing_data.
+<span class="ln">27</span>
+<span class="ln">28</span>    &quot; CDS <span class="k">structure</span> – same <span class="k">as</span> in zcl_qc_common
+<span class="ln">29</span>    <span class="k">TYPES</span>: <span class="k">BEGIN</span> <span class="k">OF</span> ty_cds,
+<span class="ln">30</span>             equnr          <span class="k">TYPE</span> equnr,
+<span class="ln">31</span>             j_3gposnri     <span class="k">TYPE</span> j_3gposnri,
+<span class="ln">32</span>             j_3gbelnri     <span class="k">TYPE</span> j_3gbelnri,
+<span class="ln">33</span>             j_3gempfae     <span class="k">TYPE</span> j_3gempfae,
+<span class="ln">34</span>             asset_id       <span class="k">TYPE</span> tidnr,
+<span class="ln">35</span>             mob_date       <span class="k">TYPE</span> j_3gbelp-z_mobi_etd,
+<span class="ln">36</span>             client_name    <span class="k">TYPE</span> name1,
+<span class="ln">37</span>             site           <span class="k">TYPE</span> post1,
+<span class="ln">38</span>             coord          <span class="k">TYPE</span> prps-verna,
+<span class="ln">39</span>             shift          <span class="k">TYPE</span> j_3gbelp-zshift,
+<span class="ln">40</span>             site_inspection <span class="k">TYPE</span> j_3gbelp-z_insp_flag,
+<span class="ln">41</span>             job_type       <span class="k">TYPE</span> j_3gbelp-zunit,
+<span class="ln">42</span>             insp_type      <span class="k">TYPE</span> j_3gbelp-z_insp_type,
+<span class="ln">43</span>             insp_type_text <span class="k">TYPE</span> string,
+<span class="ln">44</span>             doc_validity   <span class="k">TYPE</span> j_3gbelp-z_doc_exp,
+<span class="ln">45</span>             mvpi_validity  <span class="k">TYPE</span> j_3gbelp-z_mvpi_exp,
+<span class="ln">46</span>             add_req        <span class="k">TYPE</span> j_3gbelp-z_add_reqmt,
+<span class="ln">47</span>             operator_name  <span class="k">TYPE</span> j_3gbelp-zop_name,
+<span class="ln">48</span>             operator_name_2 <span class="k">TYPE</span> j_3gbelp-zop_name_2,
+<span class="ln">49</span>             operator_name_3 <span class="k">TYPE</span> j_3gbelp-zop_name_3,
+<span class="ln">50</span>             eqart          <span class="k">TYPE</span> eqart,
+<span class="ln">51</span>             eqktu          <span class="k">TYPE</span> eqktu,
+<span class="ln">52</span>             eartx          <span class="k">TYPE</span> eartx,
+<span class="ln">53</span>           <span class="k">END</span> <span class="k">OF</span> ty_cds.
+<span class="ln">54</span>
+<span class="ln">55</span>    <span class="k">METHODS</span> process_bapi_for_row
+<span class="ln">56</span>      <span class="k">IMPORTING</span> iv_doc_number <span class="k">TYPE</span> j_3gbelnri iv_equipment <span class="k">TYPE</span> equnr
+<span class="ln">57</span>      <span class="k">EXPORTING</span> ev_message <span class="k">TYPE</span> string
+<span class="ln">58</span>      <span class="k">RETURNING</span> <span class="k">VALUE</span>(rv_success) <span class="k">TYPE</span> abap_bool.
+<span class="ln">59</span>
+<span class="ln">60</span>    <span class="k">METHODS</span> send_single_to_external_api
+<span class="ln">61</span>      <span class="k">IMPORTING</span> is_data <span class="k">TYPE</span> ty_processing_data
+<span class="ln">62</span>                is_cds  <span class="k">TYPE</span> ty_cds
+<span class="ln">63</span>      <span class="k">EXPORTING</span> ev_response <span class="k">TYPE</span> string ev_http_code <span class="k">TYPE</span> i ev_message <span class="k">TYPE</span> string
+<span class="ln">64</span>      <span class="k">RETURNING</span> <span class="k">VALUE</span>(rv_success) <span class="k">TYPE</span> abap_bool
+<span class="ln">65</span>      <span class="k">RAISING</span> cx_root.
+<span class="ln">66</span>
+<span class="ln">67</span>    <span class="k">METHODS</span> collect_processing_data
+<span class="ln">68</span>      <span class="k">IMPORTING</span> it_rows <span class="k">TYPE</span> lvc_t_row
+<span class="ln">69</span>      <span class="k">EXPORTING</span> et_processing_data <span class="k">TYPE</span> ty_processing_data_tab
+<span class="ln">70</span>      <span class="k">RETURNING</span> <span class="k">VALUE</span>(rv_success) <span class="k">TYPE</span> abap_bool.
+<span class="ln">71</span>
+<span class="ln">72</span>    <span class="k">METHODS</span> process_single_record
+<span class="ln">73</span>      <span class="k">IMPORTING</span> is_processing_data <span class="k">TYPE</span> ty_processing_data
+<span class="ln">74</span>      <span class="k">RETURNING</span> <span class="k">VALUE</span>(rv_success) <span class="k">TYPE</span> abap_bool.
+<span class="ln">75</span>
+<span class="ln">76</span>    <span class="k">METHODS</span> process_sequential <span class="k">IMPORTING</span> it_processing_data <span class="k">TYPE</span> ty_processing_data_tab.
+<span class="ln">77</span>    <span class="k">METHODS</span> update_single_alv_row <span class="k">IMPORTING</span> iv_doc_number <span class="k">TYPE</span> j_3gbelnri iv_equipment <span class="k">TYPE</span> equnr.
+<span class="ln">78</span>    <span class="k">METHODS</span> get_auto_process_rows <span class="k">RETURNING</span> <span class="k">VALUE</span>(rt_rows) <span class="k">TYPE</span> lvc_t_row.
+<span class="ln">79</span>    <span class="k">METHODS</span> get_base_url <span class="k">RETURNING</span> <span class="k">VALUE</span>(rv_url) <span class="k">TYPE</span> string.
+<span class="ln">80</span>    <span class="k">METHODS</span> collect_all_for_processing
+<span class="ln">81</span>      <span class="k">EXPORTING</span> et_processing_data <span class="k">TYPE</span> ty_processing_data_tab
+<span class="ln">82</span>      <span class="k">RETURNING</span> <span class="k">VALUE</span>(rv_success) <span class="k">TYPE</span> abap_bool.
+<span class="ln">83</span>    <span class="k">METHODS</span> log_failure
+<span class="ln">84</span>      <span class="k">IMPORTING</span> iv_equipment <span class="k">TYPE</span> equnr iv_doc_number <span class="k">TYPE</span> j_3gbelnri
+<span class="ln">85</span>                iv_status <span class="k">TYPE</span> char10 iv_message <span class="k">TYPE</span> string
+<span class="ln">86</span>                iv_request <span class="k">TYPE</span> string iv_response <span class="k">TYPE</span> string
+<span class="ln">87</span>                iv_http_status <span class="k">TYPE</span> i iv_tidnr <span class="k">TYPE</span> tidnr
+<span class="ln">88</span>                iv_ext_id <span class="k">TYPE</span> string.
+<span class="ln">89</span>
+<span class="ln">90</span>    &quot; <span class="k">NEW</span>: Fetch CDS <span class="k">data</span> <span class="k">for</span> equipment + shipdoc + item
+<span class="ln">91</span>    <span class="k">METHODS</span> _get_cds_for_item
+<span class="ln">92</span>      <span class="k">IMPORTING</span> iv_equnr <span class="k">TYPE</span> equnr
+<span class="ln">93</span>                iv_shipdoc <span class="k">TYPE</span> j_3gbelnri
+<span class="ln">94</span>                iv_itemno <span class="k">TYPE</span> j_3gposnri
+<span class="ln">95</span>      <span class="k">RETURNING</span> <span class="k">VALUE</span>(rs_cds) <span class="k">TYPE</span> ty_cds.
+<span class="ln">96</span><span class="k">ENDCLASS</span>.
+<span class="ln">97</span></code></pre>
+</div>
+
+</section>
+
+    
+<section id="handler-impl">
+  <h2><span class="num">04</span> Class · ZCL_ENV_ALV_HANDLER — Implementation</h2>
+  
+<p>
+  The implementation is organized around one repeatable pipeline
+  (<code>process_single_record</code>) that both the manual and automatic entry points
+  funnel into via <code>process_sequential</code>.
+</p>
+<div class="card-grid">
+  <div class="field"><div class="k">Manual path</div><div class="v">on_user_command → collect_processing_data → process_sequential</div></div>
+  <div class="field"><div class="k">Automatic path</div><div class="v">auto_process_records → collect_all_for_processing → process_sequential</div></div>
+  <div class="field"><div class="k">Per-record pipeline</div><div class="v">_get_cds_for_item → build JSON → process_bapi_for_row → send_single_to_external_api → log_failure</div></div>
+  <div class="field"><div class="k">Safety check</div><div class="v">on_user_command blocks any row with Aging Days &lt; 7 before the confirmation popup even appears</div></div>
+</div>
+<h3>Method notes</h3>
+<ul>
+  <li><b>collect_processing_data / collect_all_for_processing</b> — near-identical twins: one works off selected ALV rows, the other walks the whole internal table for the unattended run. Both resolve equipment type/category/description and asset tag via <code>V_EQUI</code>, <code>T370K_T</code>, <code>EQUZ</code>, and look up the shipment item number from <code>J_3GBELP</code>.</li>
+  <li><b>process_bapi_for_row</b> — changes the shipment item's activity type to <code>95</code> ("Under Idle Inspection") via <code>/SAPCEM/SHIPDOC_CHANGE</code>, reading the current quantity and planned end date first.</li>
+  <li><b>process_single_record</b> — the transactional heart of the class: sets the update task local, runs the BAPI, and only calls out to the external API if the BAPI succeeded; commits or rolls back the whole LUW based on the combined result, then always logs.</li>
+  <li><b>send_single_to_external_api</b> — builds the outbound JSON payload through the shared <code>ZCL_QC_COMMON</code> helper and inspects the response body for a <code>"success":true</code> marker.</li>
+  <li><b>log_failure</b> — writes one row to <code>ZPM_QC_LOG</code> per attempt, including the full request/response payload, HTTP status, user, and transaction code, regardless of outcome.</li>
+</ul>
+
+<div class="editor">
+  <div class="editor-tab">
+    <span class="dot"></span>
+    <span class="fname">ZCL_ENV_ALV_HANDLER.clas.abap</span>
+    <span class="badge">Class Implementation</span>
+  </div>
+  <pre class="code"><code><span class="ln">1</span><span class="k">CLASS</span> ZCL_ENV_ALV_HANDLER <span class="k">IMPLEMENTATION</span>.
+<span class="ln">2</span>
+<span class="ln">3</span>  <span class="k">METHOD</span> <span class="k">constructor</span>.
+<span class="ln">4</span>  <span class="k">ENDMETHOD</span>.
+<span class="ln">5</span>
+<span class="ln">6</span>  <span class="k">METHOD</span> set_alv.
+<span class="ln">7</span>    go_alv = io_alv.
+<span class="ln">8</span>  <span class="k">ENDMETHOD</span>.
+<span class="ln">9</span>
+<span class="ln">10</span>  <span class="k">METHOD</span> on_toolbar.
+<span class="ln">11</span>    <span class="k">DATA</span> ls_toolbar <span class="k">TYPE</span> stb_button.
+<span class="ln">12</span>    <span class="k">CLEAR</span> ls_toolbar.
+<span class="ln">13</span>    ls_toolbar-<span class="k">function</span>   = &#x27;PROCESS&#x27;.
+<span class="ln">14</span>    ls_toolbar-icon       = icon_execute_object.
+<span class="ln">15</span>    ls_toolbar-<span class="k">text</span>       = &#x27;Process&#x27;.
+<span class="ln">16</span>    ls_toolbar-quickinfo  = &#x27;Process Selected Rows&#x27;.
+<span class="ln">17</span>    <span class="k">APPEND</span> ls_toolbar <span class="k">TO</span> e_object-&<span class="k">gt</span>;mt_toolbar.
+<span class="ln">18</span>  <span class="k">ENDMETHOD</span>.
+<span class="ln">19</span>
+<span class="ln">20</span>  <span class="k">METHOD</span> on_user_command.
+<span class="ln">21</span>    <span class="k">DATA</span>: lt_rows <span class="k">TYPE</span> lvc_t_row, lv_ans <span class="k">TYPE</span> c.
+<span class="ln">22</span>    <span class="k">CASE</span> e_ucomm.
+<span class="ln">23</span>      <span class="k">WHEN</span> &#x27;PROCESS&#x27;.
+<span class="ln">24</span>        go_alv-&<span class="k">gt</span>;get_selected_rows( <span class="k">IMPORTING</span> et_index_rows = lt_rows ).
+<span class="ln">25</span>        <span class="k">IF</span> lt_rows <span class="k">IS</span> <span class="k">INITIAL</span>.
+<span class="ln">26</span>          <span class="k">MESSAGE</span> &#x27;Please <span class="k">select</span> <span class="k">at</span> least one row&#x27; <span class="k">TYPE</span> &#x27;I&#x27;.
+<span class="ln">27</span>          <span class="k">RETURN</span>.
+<span class="ln">28</span>        <span class="k">ENDIF</span>.
+<span class="ln">29</span>
+<span class="ln">30</span>        &quot; Validate Aging Days <span class="k">for</span> manual processing
+<span class="ln">31</span>        <span class="k">FIELD-SYMBOLS</span>: &<span class="k">lt</span>;gt_data&<span class="k">gt</span>; <span class="k">TYPE</span> <span class="k">STANDARD</span> <span class="k">TABLE</span>.
+<span class="ln">32</span>        <span class="k">ASSIGN</span> gt_data-&<span class="k">gt</span>;* <span class="k">TO</span> &<span class="k">lt</span>;gt_data&<span class="k">gt</span>;.
+<span class="ln">33</span>        <span class="k">IF</span> sy-subrc &<span class="k">lt</span>;&<span class="k">gt</span>; 0.
+<span class="ln">34</span>          <span class="k">MESSAGE</span> &#x27;Internal <span class="k">data</span> <span class="k">not</span> available&#x27; <span class="k">TYPE</span> &#x27;E&#x27;.
+<span class="ln">35</span>          <span class="k">RETURN</span>.
+<span class="ln">36</span>        <span class="k">ENDIF</span>.
+<span class="ln">37</span>
+<span class="ln">38</span>        <span class="k">LOOP</span> <span class="k">AT</span> lt_rows <span class="k">INTO</span> <span class="k">DATA</span>(ls_row).
+<span class="ln">39</span>          <span class="k">READ</span> <span class="k">TABLE</span> &<span class="k">lt</span>;gt_data&<span class="k">gt</span>; <span class="k">ASSIGNING</span> <span class="k">FIELD-SYMBOL</span>(&<span class="k">lt</span>;gs_data&<span class="k">gt</span>;) <span class="k">INDEX</span> ls_row-<span class="k">index</span>.
+<span class="ln">40</span>          <span class="k">IF</span> sy-subrc &<span class="k">lt</span>;&<span class="k">gt</span>; 0.
+<span class="ln">41</span>            <span class="k">CONTINUE</span>.
+<span class="ln">42</span>          <span class="k">ENDIF</span>.
+<span class="ln">43</span>          <span class="k">ASSIGN</span> <span class="k">COMPONENT</span> &#x27;AGING_DAYS&#x27; <span class="k">OF</span> <span class="k">STRUCTURE</span> &<span class="k">lt</span>;gs_data&<span class="k">gt</span>; <span class="k">TO</span> <span class="k">FIELD-SYMBOL</span>(&<span class="k">lt</span>;lv_aging&<span class="k">gt</span>;).
+<span class="ln">44</span>          <span class="k">ASSIGN</span> <span class="k">COMPONENT</span> &#x27;LASTINSPECTIONDATE&#x27; <span class="k">OF</span> <span class="k">STRUCTURE</span> &<span class="k">lt</span>;gs_data&<span class="k">gt</span>; <span class="k">TO</span> <span class="k">FIELD-SYMBOL</span>(&<span class="k">lt</span>;lv_lastinsp&<span class="k">gt</span>;).
+<span class="ln">45</span>          <span class="k">ASSIGN</span> <span class="k">COMPONENT</span> &#x27;EQUIPMENTNUMBER&#x27; <span class="k">OF</span> <span class="k">STRUCTURE</span> &<span class="k">lt</span>;gs_data&<span class="k">gt</span>; <span class="k">TO</span> <span class="k">FIELD-SYMBOL</span>(&<span class="k">lt</span>;lv_equnr&<span class="k">gt</span>;).
+<span class="ln">46</span>          <span class="k">IF</span> &<span class="k">lt</span>;lv_lastinsp&<span class="k">gt</span>; <span class="k">IS</span> <span class="k">NOT</span> <span class="k">INITIAL</span> <span class="k">AND</span> &<span class="k">lt</span>;lv_aging&<span class="k">gt</span>; &<span class="k">lt</span>; 7.
+<span class="ln">47</span>            <span class="k">DATA</span> lv_equnr_disp <span class="k">TYPE</span> equnr.
+<span class="ln">48</span>            lv_equnr_disp = &<span class="k">lt</span>;lv_equnr&<span class="k">gt</span>;.
+<span class="ln">49</span>            <span class="k">CALL</span> <span class="k">FUNCTION</span> &#x27;CONVERSION_EXIT_ALPHA_OUTPUT&#x27;
+<span class="ln">50</span>              <span class="k">EXPORTING</span> <span class="k">input</span> = lv_equnr_disp
+<span class="ln">51</span>              <span class="k">IMPORTING</span> <span class="k">output</span> = lv_equnr_disp.
+<span class="ln">52</span>            <span class="k">MESSAGE</span> |Equipment { lv_equnr_disp } cannot be processed. Aging Days must be ≥ 7.| <span class="k">TYPE</span> &#x27;E&#x27;.
+<span class="ln">53</span>            <span class="k">RETURN</span>.
+<span class="ln">54</span>          <span class="k">ENDIF</span>.
+<span class="ln">55</span>        <span class="k">ENDLOOP</span>.
+<span class="ln">56</span>
+<span class="ln">57</span>        <span class="k">CALL</span> <span class="k">FUNCTION</span> &#x27;POPUP_TO_CONFIRM&#x27;
+<span class="ln">58</span>          <span class="k">EXPORTING</span> text_question = &#x27;<span class="k">Do</span> you want <span class="k">to</span> process selected records?&#x27;
+<span class="ln">59</span>                    text_button_1 = &#x27;Yes&#x27; text_button_2 = &#x27;<span class="k">No</span>&#x27; default_button = &#x27;2&#x27;
+<span class="ln">60</span>          <span class="k">IMPORTING</span> answer = lv_ans.
+<span class="ln">61</span>        <span class="k">IF</span> lv_ans &<span class="k">lt</span>;&<span class="k">gt</span>; &#x27;1&#x27;.
+<span class="ln">62</span>          <span class="k">RETURN</span>.
+<span class="ln">63</span>        <span class="k">ENDIF</span>.
+<span class="ln">64</span>
+<span class="ln">65</span>        <span class="k">DATA</span>: lt_processing_data <span class="k">TYPE</span> ty_processing_data_tab.
+<span class="ln">66</span>        <span class="k">DATA</span>(lv_ok) = collect_processing_data(
+<span class="ln">67</span>          <span class="k">EXPORTING</span> it_rows = lt_rows
+<span class="ln">68</span>          <span class="k">IMPORTING</span> et_processing_data = lt_processing_data
+<span class="ln">69</span>        ).
+<span class="ln">70</span>        <span class="k">IF</span> lv_ok = abap_false <span class="k">OR</span> lt_processing_data <span class="k">IS</span> <span class="k">INITIAL</span>.
+<span class="ln">71</span>          <span class="k">RETURN</span>.
+<span class="ln">72</span>        <span class="k">ENDIF</span>.
+<span class="ln">73</span>        process_sequential( it_processing_data = lt_processing_data ).
+<span class="ln">74</span>
+<span class="ln">75</span>      <span class="k">WHEN</span> &#x27;AUTO&#x27;.
+<span class="ln">76</span>        auto_process_records( ).
+<span class="ln">77</span>        <span class="k">RETURN</span>.
+<span class="ln">78</span>      <span class="k">WHEN</span> OTHERS.
+<span class="ln">79</span>        <span class="k">RETURN</span>.
+<span class="ln">80</span>    <span class="k">ENDCASE</span>.
+<span class="ln">81</span>  <span class="k">ENDMETHOD</span>.
+<span class="ln">82</span>
+<span class="ln">83</span>  <span class="k">METHOD</span> set_data.
+<span class="ln">84</span>    GET REFERENCE <span class="k">OF</span> it_data <span class="k">INTO</span> gt_data.
+<span class="ln">85</span>  <span class="k">ENDMETHOD</span>.
+<span class="ln">86</span>
+<span class="ln">87</span>  <span class="k">METHOD</span> collect_processing_data.
+<span class="ln">88</span>    <span class="k">FIELD-SYMBOLS</span>: &<span class="k">lt</span>;gt_data&<span class="k">gt</span>; <span class="k">TYPE</span> <span class="k">STANDARD</span> <span class="k">TABLE</span>.
+<span class="ln">89</span>    rv_success = abap_true.
+<span class="ln">90</span>    <span class="k">ASSIGN</span> gt_data-&<span class="k">gt</span>;* <span class="k">TO</span> &<span class="k">lt</span>;gt_data&<span class="k">gt</span>;.
+<span class="ln">91</span>    <span class="k">IF</span> sy-subrc &<span class="k">lt</span>;&<span class="k">gt</span>; 0.
+<span class="ln">92</span>      <span class="k">MESSAGE</span> &#x27;Internal <span class="k">data</span> reference <span class="k">not</span> <span class="k">assigned</span>&#x27; <span class="k">TYPE</span> &#x27;E&#x27;.
+<span class="ln">93</span>      rv_success = abap_false.
+<span class="ln">94</span>      <span class="k">RETURN</span>.
+<span class="ln">95</span>    <span class="k">ENDIF</span>.
+<span class="ln">96</span>
+<span class="ln">97</span>    <span class="k">LOOP</span> <span class="k">AT</span> it_rows <span class="k">INTO</span> <span class="k">DATA</span>(ls_row).
+<span class="ln">98</span>      <span class="k">READ</span> <span class="k">TABLE</span> &<span class="k">lt</span>;gt_data&<span class="k">gt</span>; <span class="k">ASSIGNING</span> <span class="k">FIELD-SYMBOL</span>(&<span class="k">lt</span>;gs_data&<span class="k">gt</span>;) <span class="k">INDEX</span> ls_row-<span class="k">index</span>.
+<span class="ln">99</span>      <span class="k">IF</span> sy-subrc &<span class="k">lt</span>;&<span class="k">gt</span>; 0.
+<span class="ln">100</span>        <span class="k">CONTINUE</span>.
+<span class="ln">101</span>      <span class="k">ENDIF</span>.
+<span class="ln">102</span>
+<span class="ln">103</span>      <span class="k">ASSIGN</span> <span class="k">COMPONENT</span> &#x27;EQUIPMENTNUMBER&#x27; <span class="k">OF</span> <span class="k">STRUCTURE</span> &<span class="k">lt</span>;gs_data&<span class="k">gt</span>; <span class="k">TO</span> <span class="k">FIELD-SYMBOL</span>(&<span class="k">lt</span>;lv_equnr&<span class="k">gt</span>;).
+<span class="ln">104</span>      <span class="k">ASSIGN</span> <span class="k">COMPONENT</span> &#x27;DOCUMENTNUMBER&#x27; <span class="k">OF</span> <span class="k">STRUCTURE</span> &<span class="k">lt</span>;gs_data&<span class="k">gt</span>; <span class="k">TO</span> <span class="k">FIELD-SYMBOL</span>(&<span class="k">lt</span>;lv_doc&<span class="k">gt</span>;).
+<span class="ln">105</span>      <span class="k">ASSIGN</span> <span class="k">COMPONENT</span> &#x27;ITEMNUMBER&#x27; <span class="k">OF</span> <span class="k">STRUCTURE</span> &<span class="k">lt</span>;gs_data&<span class="k">gt</span>; <span class="k">TO</span> <span class="k">FIELD-SYMBOL</span>(&<span class="k">lt</span>;lv_item&<span class="k">gt</span>;).
+<span class="ln">106</span>
+<span class="ln">107</span>      <span class="k">IF</span> &<span class="k">lt</span>;lv_equnr&<span class="k">gt</span>; <span class="k">IS</span> <span class="k">NOT</span> <span class="k">ASSIGNED</span> <span class="k">OR</span> &<span class="k">lt</span>;lv_equnr&<span class="k">gt</span>; <span class="k">IS</span> <span class="k">INITIAL</span> <span class="k">OR</span>
+<span class="ln">108</span>         &<span class="k">lt</span>;lv_doc&<span class="k">gt</span>; <span class="k">IS</span> <span class="k">NOT</span> <span class="k">ASSIGNED</span> <span class="k">OR</span> &<span class="k">lt</span>;lv_doc&<span class="k">gt</span>; <span class="k">IS</span> <span class="k">INITIAL</span>.
+<span class="ln">109</span>        <span class="k">CONTINUE</span>.
+<span class="ln">110</span>      <span class="k">ENDIF</span>.
+<span class="ln">111</span>
+<span class="ln">112</span>      <span class="k">SELECT</span> <span class="k">SINGLE</span> e~eqart, e~eqktu, t~eartx, ez~tidnr
+<span class="ln">113</span>        <span class="k">FROM</span> v_equi <span class="k">AS</span> e
+<span class="ln">114</span>        <span class="k">LEFT</span> <span class="k">JOIN</span> t370k_t <span class="k">AS</span> t <span class="k">ON</span> t~eqart = e~eqart <span class="k">AND</span> t~spras = <span <span class="k">class</span>="a">@sy</span>-langu
+<span class="ln">115</span>        <span class="k">LEFT</span> <span class="k">JOIN</span> equz <span class="k">AS</span> ez <span class="k">ON</span> ez~equnr = e~equnr
+<span class="ln">116</span>        <span class="k">WHERE</span> e~equnr = @&<span class="k">lt</span>;lv_equnr&<span class="k">gt</span>;
+<span class="ln">117</span>        <span class="k">INTO</span> <span <span class="k">class</span>="a">@<span class="k">DATA</span></span>(ls_eq).
+<span class="ln">118</span>
+<span class="ln">119</span>      <span class="k">IF</span> sy-subrc &<span class="k">lt</span>;&<span class="k">gt</span>; 0.
+<span class="ln">120</span>        <span class="k">CONTINUE</span>.
+<span class="ln">121</span>      <span class="k">ENDIF</span>.
+<span class="ln">122</span>      <span class="k">IF</span> ls_eq-tidnr <span class="k">IS</span> <span class="k">INITIAL</span>.
+<span class="ln">123</span>        <span class="k">CONTINUE</span>.
+<span class="ln">124</span>      <span class="k">ENDIF</span>.
+<span class="ln">125</span>
+<span class="ln">126</span>      <span class="k">SELECT</span> <span class="k">SINGLE</span> j_3gposnri
+<span class="ln">127</span>        <span class="k">FROM</span> j_3gbelp
+<span class="ln">128</span>        <span class="k">INTO</span> <span <span class="k">class</span>="a">@<span class="k">DATA</span></span>(lv_item_no)
+<span class="ln">129</span>        <span class="k">WHERE</span> j_3gbelnri = @&<span class="k">lt</span>;lv_doc&<span class="k">gt</span>;
+<span class="ln">130</span>          <span class="k">AND</span> equnr = @&<span class="k">lt</span>;lv_equnr&<span class="k">gt</span>;.
+<span class="ln">131</span>      <span class="k">IF</span> sy-subrc &<span class="k">lt</span>;&<span class="k">gt</span>; 0.
+<span class="ln">132</span>        <span class="k">MESSAGE</span> |<span class="k">No</span> record found <span class="k">for</span> shipment: { &<span class="k">lt</span>;lv_doc&<span class="k">gt</span>; } equipment: { &<span class="k">lt</span>;lv_equnr&<span class="k">gt</span>; }| <span class="k">TYPE</span> &#x27;W&#x27;.
+<span class="ln">133</span>        <span class="k">CONTINUE</span>.
+<span class="ln">134</span>      <span class="k">ENDIF</span>.
+<span class="ln">135</span>
+<span class="ln">136</span>      <span class="k">APPEND</span> <span class="k">VALUE</span> #(
+<span class="ln">137</span>        doc_number = &<span class="k">lt</span>;lv_doc&<span class="k">gt</span>;
+<span class="ln">138</span>        equipment  = &<span class="k">lt</span>;lv_equnr&<span class="k">gt</span>;
+<span class="ln">139</span>        item_no    = lv_item_no
+<span class="ln">140</span>        tidnr      = ls_eq-tidnr
+<span class="ln">141</span>        eqart      = ls_eq-eqart
+<span class="ln">142</span>        eqktu      = ls_eq-eqktu
+<span class="ln">143</span>        eartx      = ls_eq-eartx
+<span class="ln">144</span>      ) <span class="k">TO</span> et_processing_data.
+<span class="ln">145</span>    <span class="k">ENDLOOP</span>.
+<span class="ln">146</span>
+<span class="ln">147</span>    <span class="k">IF</span> et_processing_data <span class="k">IS</span> <span class="k">INITIAL</span>.
+<span class="ln">148</span>      <span class="k">MESSAGE</span> &#x27;<span class="k">No</span> valid records found <span class="k">for</span> processing&#x27; <span class="k">TYPE</span> &#x27;W&#x27;.
+<span class="ln">149</span>      rv_success = abap_false.
+<span class="ln">150</span>    <span class="k">ENDIF</span>.
+<span class="ln">151</span>  <span class="k">ENDMETHOD</span>.
+<span class="ln">152</span>
+<span class="ln">153</span>  <span class="k">METHOD</span> process_bapi_for_row.
+<span class="ln">154</span>    <span class="k">DATA</span>: lt_belp <span class="k">TYPE</span> <span class="k">TABLE</span> <span class="k">OF</span> /sapcem/shipdoc_upda_item,
+<span class="ln">155</span>          ls_belp <span class="k">TYPE</span> /sapcem/shipdoc_upda_item,
+<span class="ln">156</span>          lt_belpx <span class="k">TYPE</span> <span class="k">TABLE</span> <span class="k">OF</span> /sapcem/shipdoc_upda_itemx,
+<span class="ln">157</span>          ls_belpx <span class="k">TYPE</span> /sapcem/shipdoc_upda_itemx,
+<span class="ln">158</span>          lt_return <span class="k">TYPE</span> tsmesg,
+<span class="ln">159</span>          lv_j_3glvart <span class="k">TYPE</span> j_3glvart.
+<span class="ln">160</span>
+<span class="ln">161</span>    <span class="k">SELECT</span> <span class="k">SINGLE</span> j_3geinend, j_3gmenge
+<span class="ln">162</span>      <span class="k">FROM</span> j_3gbelp
+<span class="ln">163</span>      <span class="k">INTO</span> (<span <span class="k">class</span>="a">@<span class="k">DATA</span></span>(lv_date), <span <span class="k">class</span>="a">@<span class="k">DATA</span></span>(lv_quantity))
+<span class="ln">164</span>      <span class="k">WHERE</span> j_3gbelnri = <span <span class="k">class</span>="a">@iv_doc_number</span>
+<span class="ln">165</span>        <span class="k">AND</span> equnr = <span <span class="k">class</span>="a">@iv_equipment.</span>
+<span class="ln">166</span>
+<span class="ln">167</span>    <span class="k">IF</span> sy-subrc &<span class="k">lt</span>;&<span class="k">gt</span>; 0.
+<span class="ln">168</span>      ev_message = &#x27;Item <span class="k">not</span> found in J_3GBELP&#x27;.
+<span class="ln">169</span>      rv_success = abap_false.
+<span class="ln">170</span>      <span class="k">RETURN</span>.
+<span class="ln">171</span>    <span class="k">ENDIF</span>.
+<span class="ln">172</span>
+<span class="ln">173</span>    <span class="k">SELECT</span> <span class="k">SINGLE</span> j_3gposnri
+<span class="ln">174</span>      <span class="k">FROM</span> j_3gbelp
+<span class="ln">175</span>      <span class="k">INTO</span> <span <span class="k">class</span>="a">@<span class="k">DATA</span></span>(lv_item_no)
+<span class="ln">176</span>      <span class="k">WHERE</span> j_3gbelnri = <span <span class="k">class</span>="a">@iv_doc_number</span>
+<span class="ln">177</span>        <span class="k">AND</span> equnr = <span <span class="k">class</span>="a">@iv_equipment.</span>
+<span class="ln">178</span>
+<span class="ln">179</span>    <span class="k">IF</span> sy-subrc &<span class="k">lt</span>;&<span class="k">gt</span>; 0.
+<span class="ln">180</span>      ev_message = &#x27;Item number <span class="k">not</span> found <span class="k">for</span> document/equipment&#x27;.
+<span class="ln">181</span>      rv_success = abap_false.
+<span class="ln">182</span>      <span class="k">RETURN</span>.
+<span class="ln">183</span>    <span class="k">ENDIF</span>.
+<span class="ln">184</span>
+<span class="ln">185</span>    lv_j_3glvart = &#x27;95&#x27;. &quot; <span class="k">Default</span> <span class="k">value</span>
+<span class="ln">186</span>
+<span class="ln">187</span>    ls_belp-j_3gposnri = lv_item_no.
+<span class="ln">188</span>    ls_belp-equnr = iv_equipment.
+<span class="ln">189</span>    ls_belp-j_3glvart = lv_j_3glvart.
+<span class="ln">190</span>    ls_belp-j_3gmenge = lv_quantity.
+<span class="ln">191</span>    ls_belp-j_3geinend = lv_date.
+<span class="ln">192</span>    <span class="k">APPEND</span> ls_belp <span class="k">TO</span> lt_belp.
+<span class="ln">193</span>
+<span class="ln">194</span>    ls_belpx-j_3gposnri = lv_item_no.
+<span class="ln">195</span>    ls_belpx-updkz = &#x27;U&#x27;.
+<span class="ln">196</span>    ls_belpx-j_3glvart = &#x27;X&#x27;.
+<span class="ln">197</span>    <span class="k">APPEND</span> ls_belpx <span class="k">TO</span> lt_belpx.
+<span class="ln">198</span>
+<span class="ln">199</span>    <span class="k">CALL</span> <span class="k">FUNCTION</span> &#x27;/SAPCEM/SHIPDOC_CHANGE&#x27;
+<span class="ln">200</span>      <span class="k">EXPORTING</span>
+<span class="ln">201</span>        i_belnri      = iv_doc_number
+<span class="ln">202</span>        i_commit_work = &#x27;X&#x27;
+<span class="ln">203</span>        i_simulation  = &#x27;&#x27;
+<span class="ln">204</span>      <span class="k">TABLES</span>
+<span class="ln">205</span>        t_belp        = lt_belp
+<span class="ln">206</span>        t_belpx       = lt_belpx
+<span class="ln">207</span>        t_mesg        = lt_return.
+<span class="ln">208</span>
+<span class="ln">209</span>    <span class="k">READ</span> <span class="k">TABLE</span> lt_return <span class="k">TRANSPORTING</span> <span class="k">NO</span> <span class="k">FIELDS</span> <span class="k">WITH</span> <span class="k">KEY</span> msgty = &#x27;E&#x27;.
+<span class="ln">210</span>    <span class="k">IF</span> sy-subrc = 0.
+<span class="ln">211</span>      rv_success = abap_false.
+<span class="ln">212</span>      <span class="k">LOOP</span> <span class="k">AT</span> lt_return <span class="k">INTO</span> <span class="k">DATA</span>(ls_return) <span class="k">WHERE</span> msgty = &#x27;E&#x27;.
+<span class="ln">213</span>        ev_message = |{ ev_message }; { ls_return-<span class="k">text</span> }|.
+<span class="ln">214</span>      <span class="k">ENDLOOP</span>.
+<span class="ln">215</span>    <span class="k">ELSE</span>.
+<span class="ln">216</span>      <span class="k">READ</span> <span class="k">TABLE</span> lt_return <span class="k">TRANSPORTING</span> <span class="k">NO</span> <span class="k">FIELDS</span> <span class="k">WITH</span> <span class="k">KEY</span> msgty = &#x27;S&#x27;.
+<span class="ln">217</span>      <span class="k">IF</span> sy-subrc = 0.
+<span class="ln">218</span>        rv_success = abap_true.
+<span class="ln">219</span>      <span class="k">ENDIF</span>.
+<span class="ln">220</span>    <span class="k">ENDIF</span>.
+<span class="ln">221</span>  <span class="k">ENDMETHOD</span>.
+<span class="ln">222</span>
+<span class="ln">223</span>  <span class="k">METHOD</span> auto_process_records.
+<span class="ln">224</span>    <span class="k">DATA</span>: lt_processing_data <span class="k">TYPE</span> ty_processing_data_tab.
+<span class="ln">225</span>    <span class="k">DATA</span>(lv_ok) = collect_all_for_processing(
+<span class="ln">226</span>      <span class="k">IMPORTING</span> et_processing_data = lt_processing_data
+<span class="ln">227</span>    ).
+<span class="ln">228</span>    <span class="k">IF</span> lv_ok = abap_false <span class="k">OR</span> lt_processing_data <span class="k">IS</span> <span class="k">INITIAL</span>.
+<span class="ln">229</span>      <span class="k">MESSAGE</span> &#x27;<span class="k">No</span> records available <span class="k">for</span> processing&#x27; <span class="k">TYPE</span> &#x27;I&#x27;.
+<span class="ln">230</span>      <span class="k">RETURN</span>.
+<span class="ln">231</span>    <span class="k">ENDIF</span>.
+<span class="ln">232</span>    <span class="k">DATA</span>(lv_total) = <span class="k">lines</span>( lt_processing_data ).
+<span class="ln">233</span>    <span class="k">MESSAGE</span> |Starting auto processing <span class="k">of</span> { lv_total } record(s)...| <span class="k">TYPE</span> &#x27;S&#x27;.
+<span class="ln">234</span>    process_sequential( it_processing_data = lt_processing_data ).
+<span class="ln">235</span>  <span class="k">ENDMETHOD</span>.
+<span class="ln">236</span>
+<span class="ln">237</span>  <span class="k">METHOD</span> collect_all_for_processing.
+<span class="ln">238</span>    <span class="k">FIELD-SYMBOLS</span>: &<span class="k">lt</span>;gt_data&<span class="k">gt</span>; <span class="k">TYPE</span> <span class="k">STANDARD</span> <span class="k">TABLE</span>.
+<span class="ln">239</span>    rv_success = abap_true.
+<span class="ln">240</span>    <span class="k">ASSIGN</span> gt_data-&<span class="k">gt</span>;* <span class="k">TO</span> &<span class="k">lt</span>;gt_data&<span class="k">gt</span>;.
+<span class="ln">241</span>    <span class="k">IF</span> sy-subrc &<span class="k">lt</span>;&<span class="k">gt</span>; 0.
+<span class="ln">242</span>      <span class="k">MESSAGE</span> &#x27;Internal <span class="k">data</span> reference <span class="k">not</span> <span class="k">assigned</span>&#x27; <span class="k">TYPE</span> &#x27;E&#x27;.
+<span class="ln">243</span>      rv_success = abap_false.
+<span class="ln">244</span>      <span class="k">RETURN</span>.
+<span class="ln">245</span>    <span class="k">ENDIF</span>.
+<span class="ln">246</span>
+<span class="ln">247</span>    <span class="k">LOOP</span> <span class="k">AT</span> &<span class="k">lt</span>;gt_data&<span class="k">gt</span>; <span class="k">ASSIGNING</span> <span class="k">FIELD-SYMBOL</span>(&<span class="k">lt</span>;gs_data&<span class="k">gt</span>;).
+<span class="ln">248</span>      <span class="k">ASSIGN</span> <span class="k">COMPONENT</span> &#x27;EQUIPMENTNUMBER&#x27; <span class="k">OF</span> <span class="k">STRUCTURE</span> &<span class="k">lt</span>;gs_data&<span class="k">gt</span>; <span class="k">TO</span> <span class="k">FIELD-SYMBOL</span>(&<span class="k">lt</span>;lv_equnr&<span class="k">gt</span>;).
+<span class="ln">249</span>      <span class="k">ASSIGN</span> <span class="k">COMPONENT</span> &#x27;DOCUMENTNUMBER&#x27; <span class="k">OF</span> <span class="k">STRUCTURE</span> &<span class="k">lt</span>;gs_data&<span class="k">gt</span>; <span class="k">TO</span> <span class="k">FIELD-SYMBOL</span>(&<span class="k">lt</span>;lv_doc&<span class="k">gt</span>;).
+<span class="ln">250</span>      <span class="k">ASSIGN</span> <span class="k">COMPONENT</span> &#x27;ITEMNUMBER&#x27; <span class="k">OF</span> <span class="k">STRUCTURE</span> &<span class="k">lt</span>;gs_data&<span class="k">gt</span>; <span class="k">TO</span> <span class="k">FIELD-SYMBOL</span>(&<span class="k">lt</span>;lv_item&<span class="k">gt</span>;).
+<span class="ln">251</span>
+<span class="ln">252</span>      <span class="k">IF</span> &<span class="k">lt</span>;lv_equnr&<span class="k">gt</span>; <span class="k">IS</span> <span class="k">NOT</span> <span class="k">ASSIGNED</span> <span class="k">OR</span> &<span class="k">lt</span>;lv_equnr&<span class="k">gt</span>; <span class="k">IS</span> <span class="k">INITIAL</span> <span class="k">OR</span>
+<span class="ln">253</span>         &<span class="k">lt</span>;lv_doc&<span class="k">gt</span>; <span class="k">IS</span> <span class="k">NOT</span> <span class="k">ASSIGNED</span> <span class="k">OR</span> &<span class="k">lt</span>;lv_doc&<span class="k">gt</span>; <span class="k">IS</span> <span class="k">INITIAL</span>.
+<span class="ln">254</span>        <span class="k">CONTINUE</span>.
+<span class="ln">255</span>      <span class="k">ENDIF</span>.
+<span class="ln">256</span>
+<span class="ln">257</span>      <span class="k">SELECT</span> <span class="k">SINGLE</span> e~eqart, e~eqktu, t~eartx, ez~tidnr
+<span class="ln">258</span>        <span class="k">FROM</span> v_equi <span class="k">AS</span> e
+<span class="ln">259</span>        <span class="k">LEFT</span> <span class="k">JOIN</span> t370k_t <span class="k">AS</span> t <span class="k">ON</span> t~eqart = e~eqart <span class="k">AND</span> t~spras = <span <span class="k">class</span>="a">@sy</span>-langu
+<span class="ln">260</span>        <span class="k">LEFT</span> <span class="k">JOIN</span> equz <span class="k">AS</span> ez <span class="k">ON</span> ez~equnr = e~equnr
+<span class="ln">261</span>        <span class="k">WHERE</span> e~equnr = @&<span class="k">lt</span>;lv_equnr&<span class="k">gt</span>;
+<span class="ln">262</span>        <span class="k">INTO</span> <span <span class="k">class</span>="a">@<span class="k">DATA</span></span>(ls_eq).
+<span class="ln">263</span>
+<span class="ln">264</span>      <span class="k">IF</span> sy-subrc &<span class="k">lt</span>;&<span class="k">gt</span>; 0.
+<span class="ln">265</span>        <span class="k">CONTINUE</span>.
+<span class="ln">266</span>      <span class="k">ENDIF</span>.
+<span class="ln">267</span>      <span class="k">IF</span> ls_eq-tidnr <span class="k">IS</span> <span class="k">INITIAL</span>.
+<span class="ln">268</span>        <span class="k">CONTINUE</span>.
+<span class="ln">269</span>      <span class="k">ENDIF</span>.
+<span class="ln">270</span>
+<span class="ln">271</span>      <span class="k">SELECT</span> <span class="k">SINGLE</span> j_3gposnri
+<span class="ln">272</span>        <span class="k">FROM</span> j_3gbelp
+<span class="ln">273</span>        <span class="k">INTO</span> <span <span class="k">class</span>="a">@<span class="k">DATA</span></span>(lv_item_no)
+<span class="ln">274</span>        <span class="k">WHERE</span> j_3gbelnri = @&<span class="k">lt</span>;lv_doc&<span class="k">gt</span>;
+<span class="ln">275</span>          <span class="k">AND</span> equnr = @&<span class="k">lt</span>;lv_equnr&<span class="k">gt</span>;.
+<span class="ln">276</span>      <span class="k">IF</span> sy-subrc &<span class="k">lt</span>;&<span class="k">gt</span>; 0.
+<span class="ln">277</span>        <span class="k">CONTINUE</span>.
+<span class="ln">278</span>      <span class="k">ENDIF</span>.
+<span class="ln">279</span>
+<span class="ln">280</span>      <span class="k">APPEND</span> <span class="k">VALUE</span> #(
+<span class="ln">281</span>        doc_number = &<span class="k">lt</span>;lv_doc&<span class="k">gt</span>;
+<span class="ln">282</span>        equipment  = &<span class="k">lt</span>;lv_equnr&<span class="k">gt</span>;
+<span class="ln">283</span>        item_no    = lv_item_no
+<span class="ln">284</span>        tidnr      = ls_eq-tidnr
+<span class="ln">285</span>        eqart      = ls_eq-eqart
+<span class="ln">286</span>        eqktu      = ls_eq-eqktu
+<span class="ln">287</span>        eartx      = ls_eq-eartx
+<span class="ln">288</span>      ) <span class="k">TO</span> et_processing_data.
+<span class="ln">289</span>    <span class="k">ENDLOOP</span>.
+<span class="ln">290</span>
+<span class="ln">291</span>    <span class="k">IF</span> et_processing_data <span class="k">IS</span> <span class="k">INITIAL</span>.
+<span class="ln">292</span>      <span class="k">MESSAGE</span> &#x27;<span class="k">No</span> valid records found <span class="k">for</span> processing&#x27; <span class="k">TYPE</span> &#x27;W&#x27;.
+<span class="ln">293</span>      rv_success = abap_false.
+<span class="ln">294</span>    <span class="k">ENDIF</span>.
+<span class="ln">295</span>  <span class="k">ENDMETHOD</span>.
+<span class="ln">296</span>
+<span class="ln">297</span>  <span class="k">METHOD</span> get_auto_process_rows.
+<span class="ln">298</span>    <span class="k">FIELD-SYMBOLS</span> &<span class="k">lt</span>;gt_data&<span class="k">gt</span>; <span class="k">TYPE</span> <span class="k">STANDARD</span> <span class="k">TABLE</span>.
+<span class="ln">299</span>    <span class="k">DATA</span> lv_index <span class="k">TYPE</span> i <span class="k">VALUE</span> 0.
+<span class="ln">300</span>    <span class="k">ASSIGN</span> gt_data-&<span class="k">gt</span>;* <span class="k">TO</span> &<span class="k">lt</span>;gt_data&<span class="k">gt</span>;.
+<span class="ln">301</span>    <span class="k">CHECK</span> sy-subrc = 0.
+<span class="ln">302</span>    <span class="k">LOOP</span> <span class="k">AT</span> &<span class="k">lt</span>;gt_data&<span class="k">gt</span>; <span class="k">ASSIGNING</span> <span class="k">FIELD-SYMBOL</span>(&<span class="k">lt</span>;gs_data&<span class="k">gt</span>;).
+<span class="ln">303</span>      lv_index += 1.
+<span class="ln">304</span>      <span class="k">APPEND</span> <span class="k">VALUE</span> #( <span class="k">index</span> = lv_index ) <span class="k">TO</span> rt_rows.
+<span class="ln">305</span>    <span class="k">ENDLOOP</span>.
+<span class="ln">306</span>  <span class="k">ENDMETHOD</span>.
+<span class="ln">307</span>
+<span class="ln">308</span>  <span class="k">METHOD</span> get_base_url.
+<span class="ln">309</span>    <span class="k">DATA</span>(lo_admin) = <span class="k">NEW</span> zclqc_admin( ).
+<span class="ln">310</span>    rv_url = lo_admin-&<span class="k">gt</span>;get_base_url( ).
+<span class="ln">311</span>    <span class="k">TRANSLATE</span> rv_url <span class="k">TO</span> <span class="k">LOWER</span> <span class="k">CASE</span>.
+<span class="ln">312</span>  <span class="k">ENDMETHOD</span>.
+<span class="ln">313</span>
+<span class="ln">314</span>  <span class="k">METHOD</span> process_sequential.
+<span class="ln">315</span>    <span class="k">DATA</span>: lv_processed <span class="k">TYPE</span> i <span class="k">VALUE</span> 0, lv_failed <span class="k">TYPE</span> i <span class="k">VALUE</span> 0, lv_total <span class="k">TYPE</span> i.
+<span class="ln">316</span>    lv_total = <span class="k">lines</span>( it_processing_data ).
+<span class="ln">317</span>    <span class="k">MESSAGE</span> |Starting <span class="k">to</span> process { lv_total } record(s)...| <span class="k">TYPE</span> &#x27;S&#x27;.
+<span class="ln">318</span>    <span class="k">LOOP</span> <span class="k">AT</span> it_processing_data <span class="k">INTO</span> <span class="k">DATA</span>(ls_data).
+<span class="ln">319</span>      <span class="k">DATA</span>(lv_success) = process_single_record( ls_data ).
+<span class="ln">320</span>      <span class="k">IF</span> lv_success = abap_true.
+<span class="ln">321</span>        lv_processed = lv_processed + 1.
+<span class="ln">322</span>      <span class="k">ELSE</span>.
+<span class="ln">323</span>        lv_failed = lv_failed + 1.
+<span class="ln">324</span>      <span class="k">ENDIF</span>.
+<span class="ln">325</span>      <span class="k">WAIT</span> <span class="k">UP</span> <span class="k">TO</span> &#x27;0.1&#x27; <span class="k">SECONDS</span>.
+<span class="ln">326</span>    <span class="k">ENDLOOP</span>.
+<span class="ln">327</span>    <span class="k">IF</span> lv_failed &<span class="k">gt</span>; 0.
+<span class="ln">328</span>      <span class="k">MESSAGE</span> |Processing completed <span class="k">with</span> errors: { lv_processed } success, { lv_failed } failed| <span class="k">TYPE</span> &#x27;E&#x27;.
+<span class="ln">329</span>    <span class="k">ELSE</span>.
+<span class="ln">330</span>      <span class="k">MESSAGE</span> |Processing completed successfully: { lv_processed } record(s)| <span class="k">TYPE</span> &#x27;S&#x27;.
+<span class="ln">331</span>    <span class="k">ENDIF</span>.
+<span class="ln">332</span>  <span class="k">ENDMETHOD</span>.
+<span class="ln">333</span>
+<span class="ln">334</span>  <span class="k">METHOD</span> update_single_alv_row.
+<span class="ln">335</span>    <span class="k">FIELD-SYMBOLS</span>: &<span class="k">lt</span>;gt_data&<span class="k">gt</span>; <span class="k">TYPE</span> <span class="k">STANDARD</span> <span class="k">TABLE</span>.
+<span class="ln">336</span>    <span class="k">ASSIGN</span> gt_data-&<span class="k">gt</span>;* <span class="k">TO</span> &<span class="k">lt</span>;gt_data&<span class="k">gt</span>;.
+<span class="ln">337</span>    <span class="k">CHECK</span> sy-subrc = 0 <span class="k">AND</span> &<span class="k">lt</span>;gt_data&<span class="k">gt</span>; <span class="k">IS</span> <span class="k">ASSIGNED</span>.
+<span class="ln">338</span>
+<span class="ln">339</span>    <span class="k">LOOP</span> <span class="k">AT</span> &<span class="k">lt</span>;gt_data&<span class="k">gt</span>; <span class="k">ASSIGNING</span> <span class="k">FIELD-SYMBOL</span>(&<span class="k">lt</span>;gs_data&<span class="k">gt</span>;).
+<span class="ln">340</span>      <span class="k">ASSIGN</span> <span class="k">COMPONENT</span> &#x27;DOCUMENTNUMBER&#x27; <span class="k">OF</span> <span class="k">STRUCTURE</span> &<span class="k">lt</span>;gs_data&<span class="k">gt</span>; <span class="k">TO</span> <span class="k">FIELD-SYMBOL</span>(&<span class="k">lt</span>;lv_doc&<span class="k">gt</span>;).
+<span class="ln">341</span>      <span class="k">ASSIGN</span> <span class="k">COMPONENT</span> &#x27;EQUIPMENTNUMBER&#x27; <span class="k">OF</span> <span class="k">STRUCTURE</span> &<span class="k">lt</span>;gs_data&<span class="k">gt</span>; <span class="k">TO</span> <span class="k">FIELD-SYMBOL</span>(&<span class="k">lt</span>;lv_equnr&<span class="k">gt</span>;).
+<span class="ln">342</span>      <span class="k">IF</span> &<span class="k">lt</span>;lv_doc&<span class="k">gt</span>; = iv_doc_number <span class="k">AND</span> &<span class="k">lt</span>;lv_equnr&<span class="k">gt</span>; = iv_equipment.
+<span class="ln">343</span>        <span class="k">ASSIGN</span> <span class="k">COMPONENT</span> &#x27;PROCESSED&#x27; <span class="k">OF</span> <span class="k">STRUCTURE</span> &<span class="k">lt</span>;gs_data&<span class="k">gt</span>; <span class="k">TO</span> <span class="k">FIELD-SYMBOL</span>(&<span class="k">lt</span>;lv_processed&<span class="k">gt</span>;).
+<span class="ln">344</span>        <span class="k">IF</span> sy-subrc = 0.
+<span class="ln">345</span>          <span class="k">IF</span> &<span class="k">lt</span>;lv_processed&<span class="k">gt</span>; <span class="k">IS</span> <span class="k">INITIAL</span>.
+<span class="ln">346</span>            <span class="k">ASSIGN</span> <span class="k">COMPONENT</span> &#x27;STATUS&#x27; <span class="k">OF</span> <span class="k">STRUCTURE</span> &<span class="k">lt</span>;gs_data&<span class="k">gt</span>; <span class="k">TO</span> <span class="k">FIELD-SYMBOL</span>(&<span class="k">lt</span>;lv_status&<span class="k">gt</span>;).
+<span class="ln">347</span>            <span class="k">IF</span> sy-subrc = 0.
+<span class="ln">348</span>              &<span class="k">lt</span>;lv_status&<span class="k">gt</span>; = &#x27;SKIPPED&#x27;.
+<span class="ln">349</span>            <span class="k">ENDIF</span>.
+<span class="ln">350</span>          <span class="k">ENDIF</span>.
+<span class="ln">351</span>          &<span class="k">lt</span>;lv_processed&<span class="k">gt</span>; = &#x27;X&#x27;.
+<span class="ln">352</span>        <span class="k">ENDIF</span>.
+<span class="ln">353</span>        <span class="k">ASSIGN</span> <span class="k">COMPONENT</span> &#x27;ACTIVITY_TYPE&#x27; <span class="k">OF</span> <span class="k">STRUCTURE</span> &<span class="k">lt</span>;gs_data&<span class="k">gt</span>; <span class="k">TO</span> <span class="k">FIELD-SYMBOL</span>(&<span class="k">lt</span>;lv_act_type&<span class="k">gt</span>;).
+<span class="ln">354</span>        <span class="k">IF</span> sy-subrc = 0.
+<span class="ln">355</span>          &<span class="k">lt</span>;lv_act_type&<span class="k">gt</span>; = &#x27;95&#x27;.
+<span class="ln">356</span>        <span class="k">ENDIF</span>.
+<span class="ln">357</span>        <span class="k">EXIT</span>.
+<span class="ln">358</span>      <span class="k">ENDIF</span>.
+<span class="ln">359</span>    <span class="k">ENDLOOP</span>.
+<span class="ln">360</span>
+<span class="ln">361</span>    <span class="k">IF</span> go_alv <span class="k">IS</span> <span class="k">BOUND</span>.
+<span class="ln">362</span>      go_alv-&<span class="k">gt</span>;refresh_table_display( <span class="k">EXPORTING</span> is_stable = <span class="k">VALUE</span> #( row = abap_true col = abap_true ) ).
+<span class="ln">363</span>    <span class="k">ENDIF</span>.
+<span class="ln">364</span>  <span class="k">ENDMETHOD</span>.
+<span class="ln">365</span>
+<span class="ln">366</span>  <span class="k">METHOD</span> log_failure.
+<span class="ln">367</span>    <span class="k">TYPES</span>: <span class="k">BEGIN</span> <span class="k">OF</span> ty_resp_item,
+<span class="ln">368</span>             id      <span class="k">TYPE</span> string,
+<span class="ln">369</span>             equnr   <span class="k">TYPE</span> string,
+<span class="ln">370</span>             <span class="k">message</span> <span class="k">TYPE</span> string,
+<span class="ln">371</span>           <span class="k">END</span> <span class="k">OF</span> ty_resp_item.
+<span class="ln">372</span>    <span class="k">TYPES</span>: <span class="k">BEGIN</span> <span class="k">OF</span> ty_root,
+<span class="ln">373</span>             success    <span class="k">TYPE</span> abap_bool,
+<span class="ln">374</span>             <span class="k">message</span>    <span class="k">TYPE</span> string,
+<span class="ln">375</span>             statusCode <span class="k">TYPE</span> i,
+<span class="ln">376</span>             <span class="k">data</span>       <span class="k">TYPE</span> <span class="k">STANDARD</span> <span class="k">TABLE</span> <span class="k">OF</span> ty_resp_item <span class="k">WITH</span> EMPTY <span class="k">KEY</span>,
+<span class="ln">377</span>           <span class="k">END</span> <span class="k">OF</span> ty_root.
+<span class="ln">378</span>    <span class="k">DATA</span>: ls_root <span class="k">TYPE</span> ty_root, ls_resp_item <span class="k">TYPE</span> ty_resp_item.
+<span class="ln">379</span>    <span class="k">DATA</span>: ls_log <span class="k">TYPE</span> zpm_qc_log, lv_uuid <span class="k">TYPE</span> sysuuid_c.
+<span class="ln">380</span>
+<span class="ln">381</span>    <span class="k">CALL</span> <span class="k">FUNCTION</span> &#x27;GUID_CREATE&#x27; <span class="k">IMPORTING</span> ev_guid_32 = lv_uuid.
+<span class="ln">382</span>
+<span class="ln">383</span>    ls_log-mandt            = sy-mandt.
+<span class="ln">384</span>    ls_log-log_id           = lv_uuid.
+<span class="ln">385</span>    ls_log-equnr            = iv_equipment.
+<span class="ln">386</span>    ls_log-shipdoc_no       = iv_doc_number.
+<span class="ln">387</span>    ls_log-qmnum            = &#x27;&#x27;.
+<span class="ln">388</span>    ls_log-process_date     = sy-datum.
+<span class="ln">389</span>    ls_log-process_time     = sy-uzeit.
+<span class="ln">390</span>    ls_log-status           = iv_status.
+<span class="ln">391</span>
+<span class="ln">392</span>    ls_log-<span class="k">message</span> = <span class="k">cond</span> #( <span class="k">when</span> strlen( iv_message ) &<span class="k">gt</span>; 3000 <span class="k">then</span> iv_message(3000) <span class="k">else</span> iv_message ).
+<span class="ln">393</span>
+<span class="ln">394</span>    ls_log-item_payload = iv_request.
+<span class="ln">395</span>
+<span class="ln">396</span>    /ui2/cl_json=&<span class="k">gt</span>;deserialize(
+<span class="ln">397</span>      <span class="k">EXPORTING</span> json = iv_response
+<span class="ln">398</span>      <span class="k">CHANGING</span> <span class="k">data</span> = ls_root
+<span class="ln">399</span>    ).
+<span class="ln">400</span>
+<span class="ln">401</span>    <span class="k">READ</span> <span class="k">TABLE</span> ls_root-<span class="k">data</span> <span class="k">INTO</span> ls_resp_item <span class="k">INDEX</span> 1.
+<span class="ln">402</span>    <span class="k">IF</span> sy-subrc = 0.
+<span class="ln">403</span>      <span class="k">CONCATENATE</span>
+<span class="ln">404</span>        &#x27;{ &quot;equnr&quot;:&quot;&#x27; ls_resp_item-equnr
+<span class="ln">405</span>        &#x27;&quot;, &quot;<span class="k">message</span>&quot;:&quot;&#x27; ls_resp_item-<span class="k">message</span>
+<span class="ln">406</span>        &#x27;&quot;, &quot;id&quot;:&quot;&#x27; ls_resp_item-id &#x27;&quot; }&#x27;
+<span class="ln">407</span>        <span class="k">INTO</span> ls_log-item_response.
+<span class="ln">408</span>    <span class="k">ELSE</span>.
+<span class="ln">409</span>      ls_log-item_response = iv_response.
+<span class="ln">410</span>    <span class="k">ENDIF</span>.
+<span class="ln">411</span>
+<span class="ln">412</span>    ls_log-request_payload  = iv_request.
+<span class="ln">413</span>    ls_log-response_payload = iv_response.
+<span class="ln">414</span>    ls_log-http_status      = iv_http_status.
+<span class="ln">415</span>    ls_log-tidnr            = iv_tidnr.
+<span class="ln">416</span>    ls_log-ext_id           = iv_ext_id.
+<span class="ln">417</span>    ls_log-username         = sy-uname.
+<span class="ln">418</span>    ls_log-tcode            = sy-tcode.
+<span class="ln">419</span>    ls_log-origin           = &#x27;IDLE&#x27;.
+<span class="ln">420</span>
+<span class="ln">421</span>    <span class="k">INSERT</span> zpm_qc_log <span class="k">FROM</span> ls_log.
+<span class="ln">422</span>    <span class="k">IF</span> sy-subrc &<span class="k">lt</span>;&<span class="k">gt</span>; 0.
+<span class="ln">423</span>      WRITE: / &#x27;Failed <span class="k">to</span> <span class="k">insert</span> <span class="k">into</span> ZPM_QC_LOG, sy-subrc=&#x27;, sy-subrc.
+<span class="ln">424</span>    <span class="k">ENDIF</span>.
+<span class="ln">425</span>  <span class="k">ENDMETHOD</span>.
+<span class="ln">426</span>
+<span class="ln">427</span>  <span class="k">METHOD</span> _get_cds_for_item.
+<span class="ln">428</span>    <span class="k">SELECT</span> <span class="k">SINGLE</span> *
+<span class="ln">429</span>      <span class="k">FROM</span> zqc_cds_notification_data
+<span class="ln">430</span>      <span class="k">WHERE</span> equnr = <span <span class="k">class</span>="a">@iv_equnr</span>
+<span class="ln">431</span>        <span class="k">AND</span> j_3gbelnri = <span <span class="k">class</span>="a">@iv_shipdoc</span>
+<span class="ln">432</span>        <span class="k">AND</span> j_3gposnri = <span <span class="k">class</span>="a">@iv_itemno</span>
+<span class="ln">433</span>      <span class="k">INTO</span> <span class="k">CORRESPONDING</span> <span class="k">FIELDS</span> <span class="k">OF</span> <span <span class="k">class</span>="a">@rs_cds.</span>
+<span class="ln">434</span>    <span class="k">IF</span> sy-subrc &<span class="k">lt</span>;&<span class="k">gt</span>; 0.
+<span class="ln">435</span>      <span class="k">CLEAR</span> rs_cds.
+<span class="ln">436</span>    <span class="k">ENDIF</span>.
+<span class="ln">437</span>  <span class="k">ENDMETHOD</span>.
+<span class="ln">438</span>
+<span class="ln">439</span>  <span class="k">METHOD</span> process_single_record.
+<span class="ln">440</span>    <span class="k">DATA</span>: lv_bapi_success <span class="k">TYPE</span> abap_bool,
+<span class="ln">441</span>          lv_api_success  <span class="k">TYPE</span> abap_bool,
+<span class="ln">442</span>          lv_json         <span class="k">TYPE</span> string,
+<span class="ln">443</span>          lv_response     <span class="k">TYPE</span> string,
+<span class="ln">444</span>          lv_http_code    <span class="k">TYPE</span> i,
+<span class="ln">445</span>          lv_bapi_message <span class="k">TYPE</span> string,
+<span class="ln">446</span>          lv_api_message  <span class="k">TYPE</span> string,
+<span class="ln">447</span>          lv_final_status <span class="k">TYPE</span> char10,
+<span class="ln">448</span>          lv_final_msg    <span class="k">TYPE</span> string,
+<span class="ln">449</span>          lv_ext_id       <span class="k">TYPE</span> string,
+<span class="ln">450</span>          lv_cds          <span class="k">TYPE</span> ty_cds.
+<span class="ln">451</span>
+<span class="ln">452</span>    &quot; ----- 1. Fetch CDS <span class="k">data</span> -----
+<span class="ln">453</span>    lv_cds = _get_cds_for_item(
+<span class="ln">454</span>      iv_equnr   = is_processing_data-equipment
+<span class="ln">455</span>      iv_shipdoc = is_processing_data-doc_number
+<span class="ln">456</span>      iv_itemno  = is_processing_data-item_no
+<span class="ln">457</span>    ).
+<span class="ln">458</span>
+<span class="ln">459</span>    &quot; ----- 2. Build common item <span class="k">structure</span> -----
+<span class="ln">460</span>    <span class="k">DATA</span>: lo_qc <span class="k">TYPE</span> <span class="k">REF</span> <span class="k">TO</span> zcl_qc_common,
+<span class="ln">461</span>          lt_common_items <span class="k">TYPE</span> zcl_qc_common=&<span class="k">gt</span>;ty_items,
+<span class="ln">462</span>          ls_common_item LIKE <span class="k">LINE</span> <span class="k">OF</span> lt_common_items.
+<span class="ln">463</span>
+<span class="ln">464</span>    ls_common_item-equnr          = is_processing_data-equipment.
+<span class="ln">465</span>    ls_common_item-orderno        = &#x27;&#x27;.
+<span class="ln">466</span>    ls_common_item-notificationno = &#x27;&#x27;.
+<span class="ln">467</span>    ls_common_item-origin         = &#x27;IDLE&#x27;.
+<span class="ln">468</span>    ls_common_item-eqart          = lv_cds-eqart.
+<span class="ln">469</span>    ls_common_item-eqktu          = lv_cds-eqktu.
+<span class="ln">470</span>    ls_common_item-eartx          = lv_cds-eartx.
+<span class="ln">471</span>    ls_common_item-tidnr          = lv_cds-asset_id.
+<span class="ln">472</span>    ls_common_item-mob_date       = lv_cds-mob_date.
+<span class="ln">473</span>    ls_common_item-client_name    = lv_cds-client_name.
+<span class="ln">474</span>    ls_common_item-site           = lv_cds-site.
+<span class="ln">475</span>    ls_common_item-coord          = lv_cds-coord.
+<span class="ln">476</span>    ls_common_item-shift          = lv_cds-shift.
+<span class="ln">477</span>    ls_common_item-site_inspection = lv_cds-site_inspection.
+<span class="ln">478</span>    ls_common_item-job_type       = lv_cds-job_type.
+<span class="ln">479</span>    ls_common_item-insp_type      = lv_cds-insp_type.
+<span class="ln">480</span>    ls_common_item-insp_type_text = lv_cds-insp_type_text.
+<span class="ln">481</span>    ls_common_item-doc_validity   = lv_cds-doc_validity.
+<span class="ln">482</span>    ls_common_item-mvpi_validity  = lv_cds-mvpi_validity.
+<span class="ln">483</span>    ls_common_item-add_req        = lv_cds-add_req.
+<span class="ln">484</span>    ls_common_item-operator_name  = lv_cds-operator_name.
+<span class="ln">485</span>    ls_common_item-operator_name_2 = lv_cds-operator_name_2.
+<span class="ln">486</span>    ls_common_item-operator_name_3 = lv_cds-operator_name_3.
+<span class="ln">487</span>    ls_common_item-shipdocno      = is_processing_data-doc_number.
+<span class="ln">488</span>    ls_common_item-itemno         = is_processing_data-item_no.
+<span class="ln">489</span>
+<span class="ln">490</span>    <span class="k">APPEND</span> ls_common_item <span class="k">TO</span> lt_common_items.
+<span class="ln">491</span>
+<span class="ln">492</span>    &quot; ----- 3. Build JSON -----
+<span class="ln">493</span>    lo_qc = <span class="k">NEW</span> zcl_qc_common( ).
+<span class="ln">494</span>    lv_json = lo_qc-&<span class="k">gt</span>;build_json( lt_common_items ).
+<span class="ln">495</span>
+<span class="ln">496</span>    &quot; ----- 4. BAPI -----
+<span class="ln">497</span>    <span class="k">SET</span> <span class="k">UPDATE</span> <span class="k">TASK</span> <span class="k">LOCAL</span>.
+<span class="ln">498</span>    lv_bapi_success = process_bapi_for_row(
+<span class="ln">499</span>      <span class="k">EXPORTING</span>
+<span class="ln">500</span>        iv_doc_number = is_processing_data-doc_number
+<span class="ln">501</span>        iv_equipment  = is_processing_data-equipment
+<span class="ln">502</span>      <span class="k">IMPORTING</span>
+<span class="ln">503</span>        ev_message    = lv_bapi_message
+<span class="ln">504</span>    ).
+<span class="ln">505</span>
+<span class="ln">506</span>    <span class="k">IF</span> lv_bapi_success = abap_false.
+<span class="ln">507</span>      <span class="k">CALL</span> <span class="k">FUNCTION</span> &#x27;BAPI_TRANSACTION_ROLLBACK&#x27;.
+<span class="ln">508</span>      lv_final_status = &#x27;FAILED&#x27;.
+<span class="ln">509</span>      lv_final_msg    = lv_bapi_message.
+<span class="ln">510</span>      lv_http_code    = 0.
+<span class="ln">511</span>      lv_response     = &#x27;&#x27;.
+<span class="ln">512</span>      lv_ext_id       = &#x27;&#x27;.
+<span class="ln">513</span>    <span class="k">ELSE</span>.
+<span class="ln">514</span>      &quot; ----- 5. API <span class="k">call</span> -----
+<span class="ln">515</span>      <span class="k">TRY</span>.
+<span class="ln">516</span>          lv_api_success = send_single_to_external_api(
+<span class="ln">517</span>            <span class="k">EXPORTING</span> is_data = is_processing_data
+<span class="ln">518</span>                      is_cds  = lv_cds
+<span class="ln">519</span>            <span class="k">IMPORTING</span> ev_response = lv_response
+<span class="ln">520</span>                      ev_http_code = lv_http_code
+<span class="ln">521</span>                      ev_message = lv_api_message
+<span class="ln">522</span>          ).
+<span class="ln">523</span>
+<span class="ln">524</span>          <span class="k">IF</span> lv_api_success = abap_true.
+<span class="ln">525</span>            <span class="k">IF</span> lv_response <span class="k">CS</span> &#x27;&quot;id&quot;:&#x27;.
+<span class="ln">526</span>              FIND REGEX &#x27;&quot;id&quot;:\s*&quot;([^&quot;]+)&quot;&#x27; IN lv_response SUBMATCHES lv_ext_id.
+<span class="ln">527</span>            <span class="k">ENDIF</span>.
+<span class="ln">528</span>            <span class="k">CALL</span> <span class="k">FUNCTION</span> &#x27;BAPI_TRANSACTION_COMMIT&#x27; <span class="k">EXPORTING</span> <span class="k">wait</span> = abap_true.
+<span class="ln">529</span>            update_single_alv_row(
+<span class="ln">530</span>              iv_doc_number = is_processing_data-doc_number
+<span class="ln">531</span>              iv_equipment  = is_processing_data-equipment
+<span class="ln">532</span>            ).
+<span class="ln">533</span>            lv_final_status = &#x27;SUCCESS&#x27;.
+<span class="ln">534</span>            lv_final_msg    = &#x27;Processing completed successfully&#x27;.
+<span class="ln">535</span>          <span class="k">ELSE</span>.
+<span class="ln">536</span>            <span class="k">CALL</span> <span class="k">FUNCTION</span> &#x27;BAPI_TRANSACTION_ROLLBACK&#x27;.
+<span class="ln">537</span>            lv_final_status = &#x27;FAILED&#x27;.
+<span class="ln">538</span>            lv_final_msg    = lv_api_message.
+<span class="ln">539</span>          <span class="k">ENDIF</span>.
+<span class="ln">540</span>        <span class="k">CATCH</span> cx_root <span class="k">INTO</span> <span class="k">DATA</span>(lx_exception).
+<span class="ln">541</span>          <span class="k">CALL</span> <span class="k">FUNCTION</span> &#x27;BAPI_TRANSACTION_ROLLBACK&#x27;.
+<span class="ln">542</span>          lv_final_status = &#x27;FAILED&#x27;.
+<span class="ln">543</span>          lv_final_msg    = lx_exception-&<span class="k">gt</span>;get_text( ).
+<span class="ln">544</span>      <span class="k">ENDTRY</span>.
+<span class="ln">545</span>    <span class="k">ENDIF</span>.
+<span class="ln">546</span>
+<span class="ln">547</span>    &quot; ----- 6. Log -----
+<span class="ln">548</span>    log_failure(
+<span class="ln">549</span>      iv_equipment   = is_processing_data-equipment
+<span class="ln">550</span>      iv_doc_number  = is_processing_data-doc_number
+<span class="ln">551</span>      iv_status      = lv_final_status
+<span class="ln">552</span>      iv_message     = lv_final_msg
+<span class="ln">553</span>      iv_request     = lv_json
+<span class="ln">554</span>      iv_response    = lv_response
+<span class="ln">555</span>      iv_http_status = lv_http_code
+<span class="ln">556</span>      iv_tidnr       = is_processing_data-tidnr
+<span class="ln">557</span>      iv_ext_id      = lv_ext_id
+<span class="ln">558</span>    ).
+<span class="ln">559</span>
+<span class="ln">560</span>    <span class="k">IF</span> lv_final_status = &#x27;SUCCESS&#x27;.
+<span class="ln">561</span>      rv_success = abap_true.
+<span class="ln">562</span>    <span class="k">ELSE</span>.
+<span class="ln">563</span>      rv_success = abap_false.
+<span class="ln">564</span>    <span class="k">ENDIF</span>.
+<span class="ln">565</span>  <span class="k">ENDMETHOD</span>.
+<span class="ln">566</span>
+<span class="ln">567</span>  <span class="k">METHOD</span> send_single_to_external_api.
+<span class="ln">568</span>    <span class="k">DATA</span>: lo_qc <span class="k">TYPE</span> <span class="k">REF</span> <span class="k">TO</span> zcl_qc_common,
+<span class="ln">569</span>          lt_common_items <span class="k">TYPE</span> zcl_qc_common=&<span class="k">gt</span>;ty_items,
+<span class="ln">570</span>          ls_common_item LIKE <span class="k">LINE</span> <span class="k">OF</span> lt_common_items,
+<span class="ln">571</span>          lv_json <span class="k">TYPE</span> string,
+<span class="ln">572</span>          lv_response <span class="k">TYPE</span> string,
+<span class="ln">573</span>          lv_status <span class="k">TYPE</span> i,
+<span class="ln">574</span>          lv_reason <span class="k">TYPE</span> string.
+<span class="ln">575</span>
+<span class="ln">576</span>    ls_common_item-equnr          = is_data-equipment.
+<span class="ln">577</span>    ls_common_item-orderno        = &#x27;&#x27;.
+<span class="ln">578</span>    ls_common_item-notificationno = &#x27;&#x27;.
+<span class="ln">579</span>    ls_common_item-origin         = &#x27;IDLE&#x27;.
+<span class="ln">580</span>    ls_common_item-eqart          = is_cds-eqart.
+<span class="ln">581</span>    ls_common_item-eqktu          = is_cds-eqktu.
+<span class="ln">582</span>    ls_common_item-eartx          = is_cds-eartx.
+<span class="ln">583</span>    ls_common_item-tidnr          = is_cds-asset_id.
+<span class="ln">584</span>    ls_common_item-mob_date       = is_cds-mob_date.
+<span class="ln">585</span>    ls_common_item-client_name    = is_cds-client_name.
+<span class="ln">586</span>    ls_common_item-site           = is_cds-site.
+<span class="ln">587</span>    ls_common_item-coord          = is_cds-coord.
+<span class="ln">588</span>    ls_common_item-shift          = is_cds-shift.
+<span class="ln">589</span>    ls_common_item-site_inspection = is_cds-site_inspection.
+<span class="ln">590</span>    ls_common_item-job_type       = is_cds-job_type.
+<span class="ln">591</span>    ls_common_item-insp_type      = is_cds-insp_type.
+<span class="ln">592</span>    ls_common_item-insp_type_text = is_cds-insp_type_text.
+<span class="ln">593</span>    ls_common_item-doc_validity   = is_cds-doc_validity.
+<span class="ln">594</span>    ls_common_item-mvpi_validity  = is_cds-mvpi_validity.
+<span class="ln">595</span>    ls_common_item-add_req        = is_cds-add_req.
+<span class="ln">596</span>    ls_common_item-operator_name  = is_cds-operator_name.
+<span class="ln">597</span>    ls_common_item-operator_name_2 = is_cds-operator_name_2.
+<span class="ln">598</span>    ls_common_item-operator_name_3 = is_cds-operator_name_3.
+<span class="ln">599</span>    ls_common_item-shipdocno      = is_data-doc_number.
+<span class="ln">600</span>    ls_common_item-itemno         = is_data-item_no.
+<span class="ln">601</span>
+<span class="ln">602</span>    <span class="k">APPEND</span> ls_common_item <span class="k">TO</span> lt_common_items.
+<span class="ln">603</span>
+<span class="ln">604</span>    lo_qc = <span class="k">NEW</span> zcl_qc_common( ).
+<span class="ln">605</span>    lv_json = lo_qc-&<span class="k">gt</span>;build_json( lt_common_items ).
+<span class="ln">606</span>
+<span class="ln">607</span>    <span class="k">TRY</span>.
+<span class="ln">608</span>        lo_qc-&<span class="k">gt</span>;call_api(
+<span class="ln">609</span>          <span class="k">EXPORTING</span> iv_json = lv_json
+<span class="ln">610</span>          <span class="k">IMPORTING</span> ev_response = lv_response
+<span class="ln">611</span>                    ev_status   = lv_status
+<span class="ln">612</span>                    ev_reason   = lv_reason
+<span class="ln">613</span>        ).
+<span class="ln">614</span>      <span class="k">CATCH</span> cx_static_check <span class="k">INTO</span> <span class="k">DATA</span>(lx).
+<span class="ln">615</span>        ev_response = lx-&<span class="k">gt</span>;get_text( ).
+<span class="ln">616</span>        ev_http_code = 0.
+<span class="ln">617</span>        ev_message = &#x27;API <span class="k">call</span> failed&#x27;.
+<span class="ln">618</span>        rv_success = abap_false.
+<span class="ln">619</span>        <span class="k">RETURN</span>.
+<span class="ln">620</span>    <span class="k">ENDTRY</span>.
+<span class="ln">621</span>
+<span class="ln">622</span>    ev_response = lv_response.
+<span class="ln">623</span>    ev_http_code = lv_status.
+<span class="ln">624</span>
+<span class="ln">625</span>    <span class="k">IF</span> lv_response <span class="k">CS</span> &#x27;&quot;success&quot;:true&#x27;.
+<span class="ln">626</span>      rv_success = abap_true.
+<span class="ln">627</span>      ev_message = &#x27;API Success&#x27;.
+<span class="ln">628</span>    <span class="k">ELSE</span>.
+<span class="ln">629</span>      rv_success = abap_false.
+<span class="ln">630</span>      ev_message = |HTTP { lv_status }: { lv_response }|.
+<span class="ln">631</span>    <span class="k">ENDIF</span>.
+<span class="ln">632</span>  <span class="k">ENDMETHOD</span>.
+<span class="ln">633</span><span class="k">ENDCLASS</span>.
+<span class="ln">634</span></code></pre>
+</div>
+
+</section>
+
+    
+<section id="zenv-ideal-alv">
+  <h2><span class="num">05</span> Report · ZENV_IDEAL_ALV</h2>
+  
+<p>
+  The interactive entry point. Presents a selection screen for key date, acquisition date
+  range, and equipment range, defaults the recipient/activity-type parameters (greyed out —
+  they're fixed business constants, not meant to be changed at runtime), then hands control
+  to screen 9000 where the ALV grid and the handler class are wired together via the
+  included screen modules.
+</p>
+
+<div class="editor">
+  <div class="editor-tab">
+    <span class="dot"></span>
+    <span class="fname">ZENV_IDEAL_ALV.prog.abap</span>
+    <span class="badge">Report</span>
+  </div>
+  <pre class="code"><code><span class="ln">1</span><span class="c">*&amp;---------------------------------------------------------------------*</span>
+<span class="ln">2</span><span class="c">*&amp; IDLE REPORT</span>
+<span class="ln">3</span><span class="c">*&amp;---------------------------------------------------------------------*</span>
+<span class="ln">4</span><span class="c">*&amp; BEGDA : 29.12.2025</span>
+<span class="ln">5</span><span class="c">*&amp;---------------------------------------------------------------------*</span>
+<span class="ln">6</span><span class="c">*&amp; Last edited : 25.01.2026</span>
+<span class="ln">7</span><span class="c">*&amp;---------------------------------------------------------------------*</span>
+<span class="ln">8</span>
+<span class="ln">9</span><span class="k">REPORT</span> zenv_ideal_alv.
+<span class="ln">10</span>
+<span class="ln">11</span><span class="c">*---------------------------------------------------------------------*</span>
+<span class="ln">12</span><span class="c">* Selection Screen</span>
+<span class="ln">13</span><span class="c">*---------------------------------------------------------------------*</span>
+<span class="ln">14</span><span class="k">SELECTION-SCREEN</span> <span class="k">BEGIN</span> <span class="k">OF</span> <span class="k">BLOCK</span> b1 <span class="k">WITH</span> <span class="k">FRAME</span> <span class="k">TITLE</span> <span class="k">TEXT</span>-b01.
+<span class="ln">15</span>  <span class="k">TABLES</span>: equi, j_3gbelp,j_3ghbest.
+<span class="ln">16</span>
+<span class="ln">17</span>  <span class="k">PARAMETERS</span>:
+<span class="ln">18</span>    p_keydt <span class="k">TYPE</span> sy-datum.
+<span class="ln">19</span>
+<span class="ln">20</span>  <span class="k">SELECT-OPTIONS</span>:
+<span class="ln">21</span>    s_acqdt <span class="k">FOR</span> j_3ghbest-j_3gdatzu,
+<span class="ln">22</span>    s_equi  <span class="k">FOR</span> equi-equnr.
+<span class="ln">23</span>
+<span class="ln">24</span><span class="k">SELECTION-SCREEN</span> <span class="k">END</span> <span class="k">OF</span> <span class="k">BLOCK</span> b1.
+<span class="ln">25</span><span class="k">PARAMETERS</span>:
+<span class="ln">26</span>  p_empf  <span class="k">TYPE</span> j_3gbelp-j_3gempfae <span class="k">DEFAULT</span> &#x27;&<span class="k">lt</span>;PARTNER_CODE&<span class="k">gt</span>;&#x27;,
+<span class="ln">27</span>  p_lvart <span class="k">TYPE</span> j_3gbelp-j_3glvart  <span class="k">DEFAULT</span> &#x27;03&#x27;.
+<span class="ln">28</span>
+<span class="ln">29</span><span class="k">SELECTION-SCREEN</span> <span class="k">BEGIN</span> <span class="k">OF</span> <span class="k">BLOCK</span> b2 <span class="k">WITH</span> <span class="k">FRAME</span> <span class="k">TITLE</span> <span class="k">TEXT</span>-b02.
+<span class="ln">30</span>  <span class="k">PARAMETERS</span>:
+<span class="ln">31</span>    p_unres <span class="k">AS</span> <span class="k">CHECKBOX</span> <span class="k">DEFAULT</span> &#x27;X&#x27;,&quot; Only unrestricted-use stock
+<span class="ln">32</span>    p_linsp <span class="k">AS</span> <span class="k">CHECKBOX</span>. &quot; Last Inspection Date filter.
+<span class="ln">33</span><span class="k">SELECTION-SCREEN</span> <span class="k">END</span> <span class="k">OF</span> <span class="k">BLOCK</span> b2.
+<span class="ln">34</span>
+<span class="ln">35</span><span class="c">**---------------------------------------------------------------------*</span>
+<span class="ln">36</span><span class="c">** Selection Screen Initialization (Default Recipient)</span>
+<span class="ln">37</span><span class="c">**---------------------------------------------------------------------*</span>
+<span class="ln">38</span><span class="k">INITIALIZATION</span>.
+<span class="ln">39</span>  p_keydt = sy-datum.
+<span class="ln">40</span>
+<span class="ln">41</span><span class="c">*---------------------------------------------------------------------*</span>
+<span class="ln">42</span><span class="c">* Global Data (USED BY SCREEN MODULES)</span>
+<span class="ln">43</span><span class="c">*---------------------------------------------------------------------*</span>
+<span class="ln">44</span>
+<span class="ln">45</span>  <span class="k">DATA</span>: go_container <span class="k">TYPE</span> <span class="k">REF</span> <span class="k">TO</span> cl_gui_custom_container,
+<span class="ln">46</span>        go_alv       <span class="k">TYPE</span> <span class="k">REF</span> <span class="k">TO</span> cl_gui_alv_grid,
+<span class="ln">47</span>        go_handler   <span class="k">TYPE</span> <span class="k">REF</span> <span class="k">TO</span> zcl_env_alv_handler.
+<span class="ln">48</span>
+<span class="ln">49</span>  <span class="k">DATA</span>: gs_layout <span class="k">TYPE</span> lvc_s_layo.
+<span class="ln">50</span>
+<span class="ln">51</span>  <span class="k">DATA</span>: gt_fcat <span class="k">TYPE</span> lvc_t_fcat,
+<span class="ln">52</span>        gs_fcat <span class="k">TYPE</span> lvc_s_fcat.
+<span class="ln">53</span>
+<span class="ln">54</span>  <span class="k">TYPES</span>: <span class="k">BEGIN</span> <span class="k">OF</span> ty_alv,
+<span class="ln">55</span>           DocumentNumber     <span class="k">TYPE</span> j_3gbelnri,
+<span class="ln">56</span>           ItemNumber         <span class="k">TYPE</span> j_3gposnri,
+<span class="ln">57</span>           CreatedDate        <span class="k">TYPE</span> erdat,
+<span class="ln">58</span>           EquipmentNumber    <span class="k">TYPE</span> equnr,
+<span class="ln">59</span>           ObjectDescription  <span class="k">TYPE</span> eqkt-eqktx,
+<span class="ln">60</span>           Recipient          <span class="k">TYPE</span> j_3gempfae,
+<span class="ln">61</span>           Name               <span class="k">TYPE</span> kna1-name1,
+<span class="ln">62</span>           Sender             <span class="k">TYPE</span> j_3gabsend,
+<span class="ln">63</span>           ActivityType       <span class="k">TYPE</span> j_3glvart,
+<span class="ln">64</span>           LastInspectionDate <span class="k">TYPE</span> j_3gdatzu,
+<span class="ln">65</span>           AcqDocNo           <span class="k">TYPE</span> j_3gbelnri,
+<span class="ln">66</span>           AcqDate            <span class="k">TYPE</span> j_3gdatzu,
+<span class="ln">67</span>           Quantity           <span class="k">TYPE</span> p LENGTH 15 DECIMALS 3,
+<span class="ln">68</span>           uom                <span class="k">TYPE</span> meins,
+<span class="ln">69</span>           Status             <span class="k">TYPE</span> char30,
+<span class="ln">70</span>           Aging_Days         <span class="k">TYPE</span> i,
+<span class="ln">71</span>           Idle_Days <span class="k">TYPE</span> i,
+<span class="ln">72</span>           Trigger_Info     <span class="k">TYPE</span> char50,
+<span class="ln">73</span>
+<span class="ln">74</span>         <span class="k">END</span> <span class="k">OF</span> ty_alv.
+<span class="ln">75</span>
+<span class="ln">76</span>  <span class="k">DATA</span>: gt_data <span class="k">TYPE</span> <span class="k">STANDARD</span> <span class="k">TABLE</span> <span class="k">OF</span> ty_alv.
+<span class="ln">77</span>
+<span class="ln">78</span>  <span class="k">DATA</span> gv_auto_processed <span class="k">TYPE</span> abap_bool.
+<span class="ln">79</span>
+<span class="ln">80</span><span class="c">**---------------------------------------------------------------------*</span>
+<span class="ln">81</span><span class="c">** Disable editing of Recipient field</span>
+<span class="ln">82</span><span class="c">**---------------------------------------------------------------------*</span>
+<span class="ln">83</span><span class="k">AT</span> <span class="k">SELECTION-SCREEN</span> <span class="k">OUTPUT</span>.
+<span class="ln">84</span>  <span class="k">LOOP</span> <span class="k">AT</span> <span class="k">SCREEN</span>.
+<span class="ln">85</span>
+<span class="ln">86</span>    <span class="k">IF</span> <span class="k">screen</span>-name = &#x27;P_KEYDT&#x27;.
+<span class="ln">87</span>      <span class="k">screen</span>-<span class="k">input</span> = 0.   &quot; Greyed out date
+<span class="ln">88</span>      <span class="k">MODIFY</span> <span class="k">SCREEN</span>.
+<span class="ln">89</span>    <span class="k">ENDIF</span>.
+<span class="ln">90</span>
+<span class="ln">91</span>    <span class="k">IF</span> <span class="k">screen</span>-name = &#x27;P_LVART&#x27;
+<span class="ln">92</span>    <span class="k">OR</span> <span class="k">screen</span>-name = &#x27;P_EMPF&#x27;.
+<span class="ln">93</span>      <span class="k">screen</span>-<span class="k">input</span> = 0.
+<span class="ln">94</span>      <span class="k">MODIFY</span> <span class="k">SCREEN</span>.
+<span class="ln">95</span>    <span class="k">ENDIF</span>.
+<span class="ln">96</span>
+<span class="ln">97</span>  <span class="k">ENDLOOP</span>.
+<span class="ln">98</span>
+<span class="ln">99</span><span class="c">*---------------------------------------------------------------------*</span>
+<span class="ln">100</span><span class="c">* Start of Program</span>
+<span class="ln">101</span><span class="c">*---------------------------------------------------------------------*</span>
+<span class="ln">102</span><span class="k">START-OF-SELECTION</span>.
+<span class="ln">103</span>  <span class="k">CALL</span> <span class="k">SCREEN</span> 9000.
+<span class="ln">104</span>
+<span class="ln">105</span><span class="c">*---------------------------------------------------------------------*</span>
+<span class="ln">106</span><span class="c">* Screen Modules</span>
+<span class="ln">107</span><span class="c">*---------------------------------------------------------------------*</span>
+<span class="ln">108</span>  INCLUDE zenv_ideal_alv_status_9000o01.
+<span class="ln">109</span>  INCLUDE zenv_ideal_alv_user_commandi02.
+<span class="ln">110</span></code></pre>
+</div>
+
+</section>
+
+    
+<section id="zqc-idle-auto">
+  <h2><span class="num">06</span> Report · ZQC_IDLE_AUTO</h2>
+  
+<p>
+  The unattended counterpart to the interactive report — designed to run from a background
+  job. It selects every row from <code>ZENV_EMP_CDS</code> valid as of today
+  (<code>FromDate ≤ sy-datum &lt; ToDate</code>) whose last inspection date is at least 7 days
+  old, then feeds the whole set straight into <code>auto_process_records</code> with no user
+  interaction required.
+</p>
+
+<div class="editor">
+  <div class="editor-tab">
+    <span class="dot"></span>
+    <span class="fname">ZQC_IDLE_AUTO.prog.abap</span>
+    <span class="badge">Report</span>
+  </div>
+  <pre class="code"><code><span class="ln">1</span><span class="k">REPORT</span> zqc_idle_auto.
+<span class="ln">2</span>
+<span class="ln">3</span><span class="k">DATA</span>: go_handler   <span class="k">TYPE</span> <span class="k">REF</span> <span class="k">TO</span> zcl_env_alv_handler,
+<span class="ln">4</span>      lv_date_from <span class="k">TYPE</span> sy-datum.
+<span class="ln">5</span>
+<span class="ln">6</span><span class="k">TYPES</span>: <span class="k">BEGIN</span> <span class="k">OF</span> ty_data,
+<span class="ln">7</span>         DocumentNumber     <span class="k">TYPE</span> j_3gbelnri,
+<span class="ln">8</span>         ItemNumber         <span class="k">TYPE</span> j_3gposnri,
+<span class="ln">9</span>         CreatedDate        <span class="k">TYPE</span> erdat,
+<span class="ln">10</span>         EquipmentNumber    <span class="k">TYPE</span> equnr,
+<span class="ln">11</span>         ObjectDescription  <span class="k">TYPE</span> eqkt-eqktx,
+<span class="ln">12</span>         Recipient          <span class="k">TYPE</span> j_3gempfae,
+<span class="ln">13</span>         Name               <span class="k">TYPE</span> kna1-name1,
+<span class="ln">14</span>         Sender             <span class="k">TYPE</span> j_3gabsend,
+<span class="ln">15</span>         ActivityType       <span class="k">TYPE</span> j_3glvart,
+<span class="ln">16</span>         LastInspectionDate <span class="k">TYPE</span> j_3gdatzu,
+<span class="ln">17</span>         AcqDocNo           <span class="k">TYPE</span> j_3gbelnri,
+<span class="ln">18</span>         AcqDate            <span class="k">TYPE</span> j_3gdatzu,
+<span class="ln">19</span>         Quantity           <span class="k">TYPE</span> p LENGTH 15 DECIMALS 3,
+<span class="ln">20</span>         uom                <span class="k">TYPE</span> meins,
+<span class="ln">21</span>         Status             <span class="k">TYPE</span> char30,
+<span class="ln">22</span>         Aging_Days         <span class="k">TYPE</span> i,
+<span class="ln">23</span>       <span class="k">END</span> <span class="k">OF</span> ty_data.
+<span class="ln">24</span>
+<span class="ln">25</span><span class="k">DATA</span>: gt_data <span class="k">TYPE</span> <span class="k">STANDARD</span> <span class="k">TABLE</span> <span class="k">OF</span> ty_data.
+<span class="ln">26</span>
+<span class="ln">27</span><span class="k">START-OF-SELECTION</span>.
+<span class="ln">28</span>
+<span class="ln">29</span>  lv_date_from = sy-datum - 7.
+<span class="ln">30</span>
+<span class="ln">31</span>  <span class="k">CLEAR</span> gt_data.
+<span class="ln">32</span>
+<span class="ln">33</span>  <span class="k">SELECT</span> <span class="k">DISTINCT</span>
+<span class="ln">34</span>         DocumentNumber,
+<span class="ln">35</span>         ItemNumber,
+<span class="ln">36</span>         CreatedDate,
+<span class="ln">37</span>         EquipmentNumber,
+<span class="ln">38</span>         ObjectDescription,
+<span class="ln">39</span>         Recipient,
+<span class="ln">40</span>         Name,
+<span class="ln">41</span>         Sender,
+<span class="ln">42</span>         ActivityType,
+<span class="ln">43</span>         LastInspectionDate,
+<span class="ln">44</span>         AcqDocNo,
+<span class="ln">45</span>         AcqDate,
+<span class="ln">46</span>         Quantity,
+<span class="ln">47</span>         uom,
+<span class="ln">48</span>         Status
+<span class="ln">49</span>    <span class="k">FROM</span> zenv_emp_cds
+<span class="ln">50</span>    <span class="k">WHERE</span> FromDate &<span class="k">lt</span>;= <span <span class="k">class</span>="a">@sy</span>-datum
+<span class="ln">51</span>      <span class="k">AND</span> ToDate   &<span class="k">gt</span>;  <span <span class="k">class</span>="a">@sy</span>-datum
+<span class="ln">52</span>      <span class="k">AND</span> LastInspectionDate <span class="k">IS</span> <span class="k">NOT</span> <span class="k">INITIAL</span>
+<span class="ln">53</span>      <span class="k">AND</span> LastInspectionDate &<span class="k">lt</span>;= <span <span class="k">class</span>="a">@lv_date_from</span>
+<span class="ln">54</span>
+<span class="ln">55</span>    <span class="k">INTO</span> <span class="k">CORRESPONDING</span> <span class="k">FIELDS</span> <span class="k">OF</span> <span class="k">TABLE</span> <span <span class="k">class</span>="a">@gt_data.</span>
+<span class="ln">56</span>
+<span class="ln">57</span>  <span class="k">CREATE</span> <span class="k">OBJECT</span> go_handler.
+<span class="ln">58</span>
+<span class="ln">59</span>  go_handler-&<span class="k">gt</span>;set_data( gt_data ).
+<span class="ln">60</span>
+<span class="ln">61</span>  go_handler-&<span class="k">gt</span>;auto_process_records( ).
+<span class="ln">62</span></code></pre>
+</div>
+
+</section>
+
+    
+<section id="zqcrp-admin-ins">
+  <h2><span class="num">07</span> Report · ZQCRP_ADMIN_INS</h2>
+  
+<p>
+  An administration/inspection-filter report. It collects personnel, shipment, equipment,
+  order, notification, and a created-date range from the selection screen, passes them into
+  <code>ZCLQC_ADMIN</code> to build the filtered inspection selection, and displays the result
+  on screen 9000 with a plain back/exit command handler.
+</p>
+
+<div class="editor">
+  <div class="editor-tab">
+    <span class="dot"></span>
+    <span class="fname">ZQCRP_ADMIN_INS.prog.abap</span>
+    <span class="badge">Report</span>
+  </div>
+  <pre class="code"><code><span class="ln">1</span><span class="k">REPORT</span> zqcrp_admin_ins.
+<span class="ln">2</span>
+<span class="ln">3</span><span class="k">SELECTION-SCREEN</span> <span class="k">BEGIN</span> <span class="k">OF</span> <span class="k">BLOCK</span> b1 <span class="k">WITH</span> <span class="k">FRAME</span> <span class="k">TITLE</span> <span class="k">TEXT</span>-t01.
+<span class="ln">4</span>  <span class="k">PARAMETERS</span>:
+<span class="ln">5</span>    p_ipernr <span class="k">TYPE</span> pa0002-pernr,
+<span class="ln">6</span>    p_ship   <span class="k">TYPE</span> j_3gbelp-j_3gbelnri,
+<span class="ln">7</span>
+<span class="ln">8</span>    p_equip  <span class="k">TYPE</span> j_3gbelp-j_3gbelnri,
+<span class="ln">9</span>    p_order  <span class="k">TYPE</span> aufk-aufnr,
+<span class="ln">10</span>    p_notif  <span class="k">TYPE</span> qmel-qmnum,
+<span class="ln">11</span>    p_cdf    <span class="k">TYPE</span> d,   &quot; Created Date <span class="k">From</span>
+<span class="ln">12</span>    p_cdt    <span class="k">TYPE</span> d.   &quot; Created Date <span class="k">To</span>
+<span class="ln">13</span>
+<span class="ln">14</span><span class="k">SELECTION-SCREEN</span> <span class="k">END</span> <span class="k">OF</span> <span class="k">BLOCK</span> b1.
+<span class="ln">15</span>
+<span class="ln">16</span><span class="k">DATA</span> go_admin <span class="k">TYPE</span> <span class="k">REF</span> <span class="k">TO</span> zclqc_admin.
+<span class="ln">17</span>
+<span class="ln">18</span><span class="k">INITIALIZATION</span>.
+<span class="ln">19</span>  <span class="k">CREATE</span> <span class="k">OBJECT</span> go_admin.
+<span class="ln">20</span>  go_admin-&<span class="k">gt</span>;set_adduser_enabled( abap_false ).
+<span class="ln">21</span>
+<span class="ln">22</span><span class="k">START-OF-SELECTION</span>.
+<span class="ln">23</span>
+<span class="ln">24</span>  <span class="k">PERFORM</span> run_alv.
+<span class="ln">25</span>
+<span class="ln">26</span><span class="k">FORM</span> run_alv.
+<span class="ln">27</span>
+<span class="ln">28</span>  go_admin-&<span class="k">gt</span>;set_inspection_filters(
+<span class="ln">29</span>    iv_pernr      = p_ipernr
+<span class="ln">30</span>    iv_ship       = p_ship
+<span class="ln">31</span>    iv_equip      = p_equip
+<span class="ln">32</span>    iv_order      = p_order
+<span class="ln">33</span>    iv_notif      = p_notif
+<span class="ln">34</span>    iv_cdate_from = p_cdf
+<span class="ln">35</span>    iv_cdate_to   = p_cdt ).
+<span class="ln">36</span>
+<span class="ln">37</span>  go_admin-&<span class="k">gt</span>;process_selection( iv_ins = abap_true ).
+<span class="ln">38</span>
+<span class="ln">39</span>  <span class="k">CALL</span> <span class="k">SCREEN</span> 9000.
+<span class="ln">40</span>
+<span class="ln">41</span><span class="k">ENDFORM</span>.
+<span class="ln">42</span>
+<span class="ln">43</span><span class="k">MODULE</span> user_command_9000 <span class="k">INPUT</span>.
+<span class="ln">44</span>
+<span class="ln">45</span>  <span class="k">CASE</span> sy-ucomm.
+<span class="ln">46</span>
+<span class="ln">47</span>    <span class="k">WHEN</span> &#x27;BACK&#x27;.
+<span class="ln">48</span>      <span class="k">LEAVE</span> <span class="k">TO</span> <span class="k">SCREEN</span> 0.
+<span class="ln">49</span>    <span class="k">WHEN</span> &#x27;<span class="k">EXIT</span>&#x27; <span class="k">OR</span> &#x27;CANC&#x27;.
+<span class="ln">50</span>      <span class="k">LEAVE</span> <span class="k">PROGRAM</span>.
+<span class="ln">51</span>  <span class="k">ENDCASE</span>.
+<span class="ln">52</span>ENDMODULE.
+<span class="ln">53</span></code></pre>
+</div>
+
+</section>
+
+    
+<section id="zenv-emp-cds">
+  <h2><span class="num">08</span> CDS View · ZENV_EMP_CDS</h2>
+  
+<p>
+  The main reporting view. Joins the equipment history table (<code>J_3GHBEST</code>) to the
+  aggregated shipment-item view below, to equipment short text, and to the customer master,
+  then derives a human-readable <code>Status</code> from the raw activity type code
+  (<code>03</code> Available for Use, <code>95</code> Under Idle Inspection, <code>93</code> QC
+  Failed). Filtered to a fixed business-partner code (masked here as
+  <code>&lt;PARTNER_CODE&gt;</code>) and activity type <code>03</code> on the join condition.
+</p>
+
+<div class="editor">
+  <div class="editor-tab">
+    <span class="dot"></span>
+    <span class="fname">ZENV_EMP_CDS.ddls.asddls</span>
+    <span class="badge">CDS View</span>
+  </div>
+  <pre class="code"><code><span class="ln">1</span><span <span class="k">class</span>="a">@AbapCatalog.viewEnhancementCategory: [#NONE]</span>
+<span class="ln">2</span><span <span class="k">class</span>="a">@AccessControl.authorizationCheck: #NOT_REQUIRED</span>
+<span class="ln">3</span><span <span class="k">class</span>="a">@EndUserText.label: &#x27;Inspection CDS <span class="k">View</span>&#x27;</span>
+<span class="ln">4</span><span <span class="k">class</span>="a">@Metadata.ignorePropagatedAnnotations: true</span>
+<span class="ln">5</span>
+<span class="ln">6</span><span class="k">define</span> <span class="k">view</span> <span class="k">entity</span> ZENV_EMP_CDS
+<span class="ln">7</span>
+<span class="ln">8</span>  <span class="k">as</span> <span class="k">select</span> <span class="k">distinct</span> <span class="k">from</span> j_3ghbest <span class="k">as</span> hbest
+<span class="ln">9</span>
+<span class="ln">10</span>  <span class="k">left</span> <span class="k">outer</span> <span class="k">join</span> ZENV_BELP_AGG <span class="k">as</span> belp
+<span class="ln">11</span>    <span class="k">on</span> belp.Recipient       = hbest.j_3gempfae
+<span class="ln">12</span>   <span class="k">and</span> belp.EquipmentNumber = hbest.j_3gressou
+<span class="ln">13</span>
+<span class="ln">14</span>  <span class="k">left</span> <span class="k">outer</span> <span class="k">join</span> eqkt
+<span class="ln">15</span>    <span class="k">on</span> eqkt.equnr = hbest.j_3gressou
+<span class="ln">16</span>   <span class="k">and</span> eqkt.spras = $session.system_language
+<span class="ln">17</span>
+<span class="ln">18</span>  <span class="k">left</span> <span class="k">outer</span> <span class="k">join</span> kna1
+<span class="ln">19</span>    <span class="k">on</span> kna1.kunnr = hbest.j_3gempfae
+<span class="ln">20</span>{
+<span class="ln">21</span>  /* KEYS (stable) */
+<span class="ln">22</span>  <span class="k">key</span> hbest.j_3gressou        <span class="k">as</span> EquipmentNumber,
+<span class="ln">23</span>  <span class="k">key</span> hbest.j_3gempfae        <span class="k">as</span> Recipient,
+<span class="ln">24</span>
+<span class="ln">25</span>  /* FILTERABLE (historical) */
+<span class="ln">26</span>
+<span class="ln">27</span>  hbest.j_3glvart <span class="k">as</span> ActivityType,
+<span class="ln">28</span>
+<span class="ln">29</span>  /* BELP (representative history) */
+<span class="ln">30</span>      belp.DocumentNumber,
+<span class="ln">31</span>      belp.ItemNumber,
+<span class="ln">32</span>      belp.CreatedDate,
+<span class="ln">33</span>      belp.Sender,
+<span class="ln">34</span>      belp.LastInspectionDate,
+<span class="ln">35</span>
+<span class="ln">36</span>      /* AGING DAYS = System Date - Last Inspection Date */
+<span class="ln">37</span>
+<span class="ln">38</span>  /* TEXTS */
+<span class="ln">39</span>      eqkt.eqktx              <span class="k">as</span> ObjectDescription,
+<span class="ln">40</span>      kna1.name1              <span class="k">as</span> Name,
+<span class="ln">41</span>
+<span class="ln">42</span>  /* ACQUISITION */
+<span class="ln">43</span>      hbest.j_3gbelzu          <span class="k">as</span> AcqDocNo,
+<span class="ln">44</span>      hbest.j_3gdatzu          <span class="k">as</span> AcqDate,
+<span class="ln">45</span>
+<span class="ln">46</span>  /* VALIDITY (<span class="k">key</span> date logic) */
+<span class="ln">47</span>      hbest.j_3gdatvon         <span class="k">as</span> FromDate,
+<span class="ln">48</span>      hbest.j_3gdatbis         <span class="k">as</span> ToDate,
+<span class="ln">49</span>
+<span class="ln">50</span>  /* QUANTITY */
+<span class="ln">51</span>      <span class="k">cast</span>( hbest.j_3gmenge <span class="k">as</span> abap.dec(15,3) ) <span class="k">as</span> Quantity,
+<span class="ln">52</span>      hbest.j_3gmeins          <span class="k">as</span> UoM,
+<span class="ln">53</span>
+<span class="ln">54</span>  /* STATUS <span class="k">TEXT</span> */
+<span class="ln">55</span>      <span class="k">case</span>
+<span class="ln">56</span>        <span class="k">when</span> hbest.j_3glvart = &#x27;03&#x27; <span class="k">then</span> &#x27;Available <span class="k">for</span> Use&#x27;
+<span class="ln">57</span>        <span class="k">when</span> hbest.j_3glvart = &#x27;95&#x27; <span class="k">then</span> &#x27;Under Idle Inspection&#x27;
+<span class="ln">58</span>        <span class="k">when</span> hbest.j_3glvart = &#x27;93&#x27; <span class="k">then</span> &#x27;QC Failed&#x27;
+<span class="ln">59</span>        <span class="k">else</span> &#x27;Unknown&#x27;
+<span class="ln">60</span>      <span class="k">end</span> <span class="k">as</span> Status
+<span class="ln">61</span>}
+<span class="ln">62</span>
+<span class="ln">63</span><span class="k">where</span>
+<span class="ln">64</span>    belp.ActivityType = &#x27;03&#x27;   <span class="k">and</span>  hbest.j_3gempfae =&#x27;&<span class="k">lt</span>;PARTNER_CODE&<span class="k">gt</span>;&#x27;
+<span class="ln">65</span><span class="c">//     and  hbest.j_3glfdnr &lt;&gt; &#x27;0000&#x27;</span>
+<span class="ln">66</span>   ;
+<span class="ln">67</span></code></pre>
+</div>
+
+</section>
+
+    
+<section id="zenv-belp-agg">
+  <h2><span class="num">09</span> CDS View · ZENV_BELP_AGG</h2>
+  
+<p>
+  A one-row-per-recipient/equipment aggregate over shipment items
+  (<code>J_3GBELP</code>), taking the <i>latest</i> document number, item number, creation
+  date, sender, activity type, and last-inspection date for each combination. This is what
+  keeps <code>ZENV_EMP_CDS</code> from fanning out into duplicate rows per equipment.
+</p>
+
+<div class="editor">
+  <div class="editor-tab">
+    <span class="dot"></span>
+    <span class="fname">ZENV_BELP_AGG.ddls.asddls</span>
+    <span class="badge">CDS View</span>
+  </div>
+  <pre class="code"><code><span class="ln">1</span><span <span class="k">class</span>="a">@AbapCatalog.viewEnhancementCategory: [#NONE]</span>
+<span class="ln">2</span><span <span class="k">class</span>="a">@AccessControl.authorizationCheck: #NOT_REQUIRED</span>
+<span class="ln">3</span><span <span class="k">class</span>="a">@EndUserText.label: &#x27;CDS <span class="k">FOR</span> QC APP IDLE <span class="k">REPORT</span>&#x27;</span>
+<span class="ln">4</span><span <span class="k">class</span>="a">@Metadata.ignorePropagatedAnnotations: true</span>
+<span class="ln">5</span><span <span class="k">class</span>="a">@ObjectModel.usageType:{</span>
+<span class="ln">6</span>    serviceQuality: #X,
+<span class="ln">7</span>    sizeCategory: #S,
+<span class="ln">8</span>    dataClass: #MIXED
+<span class="ln">9</span>}
+<span class="ln">10</span><span class="k">define</span> <span class="k">view</span> <span class="k">entity</span> ZENV_BELP_AGG
+<span class="ln">11</span>  <span class="k">as</span> <span class="k">select</span> <span class="k">from</span> j_3gbelp
+<span class="ln">12</span>{
+<span class="ln">13</span>  j_3gempfae               <span class="k">as</span> Recipient,
+<span class="ln">14</span>  equnr                    <span class="k">as</span> EquipmentNumber,
+<span class="ln">15</span>
+<span class="ln">16</span>  max( j_3gbelnri )        <span class="k">as</span> DocumentNumber,
+<span class="ln">17</span>  max( j_3gposnri )        <span class="k">as</span> ItemNumber,
+<span class="ln">18</span>  max( erdat )             <span class="k">as</span> CreatedDate,
+<span class="ln">19</span>  max( j_3gabsend )        <span class="k">as</span> Sender,
+<span class="ln">20</span>  max( j_3glvart )         <span class="k">as</span> ActivityType,
+<span class="ln">21</span>  max( zz_last_ins_date )  <span class="k">as</span> LastInspectionDate
+<span class="ln">22</span>
+<span class="ln">23</span>}
+<span class="ln">24</span><span class="k">where</span> j_3guposnr = &#x27;00&#x27;
+<span class="ln">25</span><span class="k">group</span> <span class="k">by</span>
+<span class="ln">26</span>  j_3gempfae,
+<span class="ln">27</span>  equnr;
+<span class="ln">28</span></code></pre>
+</div>
+
+</section>
+
+    
+<section id="zqc-equip-fitness">
+  <h2><span class="num">10</span> CDS View · ZQC_EQUIP_FITNESS</h2>
+  
+<p>
+  A fitness/idle-days report joining shipment items to customer, project, and location data,
+  plus a lookup back into <code>ZENV_EMP_CDS</code> for the acquisition date. Idle days are
+  computed directly in the view with <code>dats_days_between</code> against the current
+  session date, filtered to activity type <code>92</code>.
+</p>
+
+<div class="editor">
+  <div class="editor-tab">
+    <span class="dot"></span>
+    <span class="fname">ZQC_EQUIP_FITNESS.ddls.asddls</span>
+    <span class="badge">CDS View</span>
+  </div>
+  <pre class="code"><code><span class="ln">1</span><span <span class="k">class</span>="a">@AbapCatalog.viewEnhancementCategory: [#NONE]</span>
+<span class="ln">2</span><span <span class="k">class</span>="a">@AccessControl.authorizationCheck: #NOT_REQUIRED</span>
+<span class="ln">3</span><span <span class="k">class</span>="a">@EndUserText.label: &#x27;Equipment Fitness <span class="k">Report</span> CDS <span class="k">For</span> QC APP&#x27;</span>
+<span class="ln">4</span><span <span class="k">class</span>="a">@Metadata.ignorePropagatedAnnotations: true</span>
+<span class="ln">5</span><span <span class="k">class</span>="a">@Metadata.allowExtensions: true</span>
+<span class="ln">6</span>
+<span class="ln">7</span><span class="k">define</span> <span class="k">view</span> <span class="k">entity</span> ZQC_EQUIP_FITNESS
+<span class="ln">8</span><span class="k">as</span> <span class="k">select</span> <span class="k">distinct</span> <span class="k">from</span> j_3gbelp <span class="k">as</span> a
+<span class="ln">9</span>
+<span class="ln">10</span><span class="k">left</span> <span class="k">outer</span> <span class="k">join</span> kna1 <span class="k">as</span> b
+<span class="ln">11</span>    <span class="k">on</span> a.j_3gempext = b.kunnr
+<span class="ln">12</span>
+<span class="ln">13</span><span class="k">left</span> <span class="k">outer</span> <span class="k">join</span> prps <span class="k">as</span> d
+<span class="ln">14</span>    <span class="k">on</span> d.pspnr = a.j_3gemppro
+<span class="ln">15</span><span class="k">left</span> <span class="k">outer</span> <span class="k">join</span> proj
+<span class="ln">16</span>    <span class="k">on</span> proj.pspnr = a.j_3gemppro
+<span class="ln">17</span>
+<span class="ln">18</span><span class="k">left</span> <span class="k">outer</span> <span class="k">join</span> prps <span class="k">as</span> e
+<span class="ln">19</span>    <span class="k">on</span> e.pspnr = a.j_3gemppsp
+<span class="ln">20</span>
+<span class="ln">21</span><span class="k">left</span> <span class="k">outer</span> <span class="k">join</span> ZENV_EMP_CDS <span class="k">as</span> c
+<span class="ln">22</span>    <span class="k">on</span> c.EquipmentNumber = a.equnr
+<span class="ln">23</span>   <span class="k">and</span> c.Recipient       = &#x27;&<span class="k">lt</span>;PARTNER_CODE&<span class="k">gt</span>;&#x27;
+<span class="ln">24</span>
+<span class="ln">25</span>{
+<span class="ln">26</span> <span class="k">key</span> a.equnr       <span class="k">as</span> equipment,
+<span class="ln">27</span>
+<span class="ln">28</span> a.j_3gbelnri <span class="k">as</span> document_no,
+<span class="ln">29</span>
+<span class="ln">30</span><span <span class="k">class</span>="a">@EndUserText.label: &#x27;Project Number&#x27;</span>
+<span class="ln">31</span><span class="k">cast</span>(proj.pspid <span class="k">as</span> abap.char(30)) <span class="k">as</span> project_number,
+<span class="ln">32</span>
+<span class="ln">33</span><span <span class="k">class</span>="a">@EndUserText.label: &#x27;Project Description&#x27;</span>
+<span class="ln">34</span>d.post1 <span class="k">as</span> project_desc,
+<span class="ln">35</span>
+<span class="ln">36</span> <span class="k">cast</span>(
+<span class="ln">37</span>      e.post1
+<span class="ln">38</span>      <span class="k">as</span> abap.char(40)
+<span class="ln">39</span> ) <span class="k">as</span> location,
+<span class="ln">40</span>
+<span class="ln">41</span> <span class="k">cast</span>(
+<span class="ln">42</span>      b.kunnr
+<span class="ln">43</span>      <span class="k">as</span> abap.char(20)
+<span class="ln">44</span> ) <span class="k">as</span> customer_no,
+<span class="ln">45</span>
+<span class="ln">46</span> b.name1 <span class="k">as</span> client_name,
+<span class="ln">47</span>
+<span class="ln">48</span> a.zop_name <span class="k">as</span> operated_by,
+<span class="ln">49</span>
+<span class="ln">50</span> c.AcqDate <span class="k">as</span> acq_date,
+<span class="ln">51</span>
+<span class="ln">52</span> dats_days_between(
+<span class="ln">53</span>     c.AcqDate,
+<span class="ln">54</span>     $session.system_date
+<span class="ln">55</span> ) <span class="k">as</span> idle_days,
+<span class="ln">56</span>
+<span class="ln">57</span> <span class="k">cast</span>(
+<span class="ln">58</span>     &#x27;&<span class="k">lt</span>;CONTRACTOR_NAME&<span class="k">gt</span>;&#x27;
+<span class="ln">59</span>     <span class="k">as</span> abap.char(30)
+<span class="ln">60</span> ) <span class="k">as</span> contractor
+<span class="ln">61</span>
+<span class="ln">62</span>}
+<span class="ln">63</span>
+<span class="ln">64</span><span class="k">where</span>
+<span class="ln">65</span><span class="c">//      a.j_3guposnr &lt;&gt; &#x27;00&#x27;</span>
+<span class="ln">66</span>   a.j_3glvart  = &#x27;92&#x27;
+<span class="ln">67</span><span class="c">//  and c.AcqDate is not null</span>
+<span class="ln">68</span></code></pre>
+</div>
+
+</section>
+
+    
+<section id="zqc-equip-cds-view">
+  <h2><span class="num">11</span> CDS View · ZQC_EQUIP_CDS_VIEW</h2>
+  
+<p>A thin projection exposing equipment number, asset tag, and description from the underlying table view, used wherever a lightweight equipment lookup is needed.</p>
+
+<div class="editor">
+  <div class="editor-tab">
+    <span class="dot"></span>
+    <span class="fname">ZQC_EQUIP_CDS_VIEW.ddls.asddls</span>
+    <span class="badge">CDS View</span>
+  </div>
+  <pre class="code"><code><span class="ln">1</span><span <span class="k">class</span>="a">@AbapCatalog.viewEnhancementCategory: [#NONE]</span>
+<span class="ln">2</span><span <span class="k">class</span>="a">@AccessControl.authorizationCheck: #NOT_REQUIRED</span>
+<span class="ln">3</span><span <span class="k">class</span>="a">@EndUserText.label: &#x27;CDS <span class="k">View</span> <span class="k">for</span> Equipment details&#x27;</span>
+<span class="ln">4</span><span <span class="k">class</span>="a">@Metadata.ignorePropagatedAnnotations: true</span>
+<span class="ln">5</span><span <span class="k">class</span>="a">@ObjectModel.usageType:{</span>
+<span class="ln">6</span>    serviceQuality: #X,
+<span class="ln">7</span>    sizeCategory: #S,
+<span class="ln">8</span>    dataClass: #MIXED
+<span class="ln">9</span>}
+<span class="ln">10</span><span class="k">define</span> <span class="k">view</span> <span class="k">entity</span> ZQC_EQUIP_CDS_VIEW <span class="k">as</span> <span class="k">select</span> <span class="k">distinct</span> <span class="k">from</span> ZQC_EQUIP_TBL_VIEW
+<span class="ln">11</span>{
+<span class="ln">12</span>     <span class="k">key</span> equnr,
+<span class="ln">13</span>     tidnr,
+<span class="ln">14</span>     eqktx
+<span class="ln">15</span>}
+<span class="ln">16</span></code></pre>
+</div>
+
+</section>
+
+    
+<section id="zqc-qpct-tf">
+  <h2><span class="num">12</span> Table Function · ZQC_QPCT_TF</h2>
+  
+<p>
+  A table function backing QC checklist codes (<code>QPCT</code>), implemented by an ABAP
+  method (<code>ZCL_QC_APP_DATA=&gt;get_qpct_data</code>) rather than pure CDS SQL — used
+  where the lookup logic is easier to express in ABAP than in the CDS data model.
+</p>
+
+<div class="editor">
+  <div class="editor-tab">
+    <span class="dot"></span>
+    <span class="fname">ZQC_QPCT_TF.ddls.asddls</span>
+    <span class="badge">Table Function</span>
+  </div>
+  <pre class="code"><code><span class="ln">1</span><span <span class="k">class</span>="a">@EndUserText.label: &#x27;<span class="k">Table</span> <span class="k">Function</span> <span class="k">for</span> QPCT QC checklist&#x27;</span>
+<span class="ln">2</span><span class="k">define</span> <span class="k">table</span> <span class="k">function</span> ZQC_QPCT_TF
+<span class="ln">3</span><span class="k">returns</span> {
+<span class="ln">4</span>  mandt : abap.clnt;
+<span class="ln">5</span>  code : char4;
+<span class="ln">6</span>  kurztext : qpct.kurztext;
+<span class="ln">7</span>  codegruppe : qpct.qcodegrp;
+<span class="ln">8</span>}
+<span class="ln">9</span><span class="k">implemented</span> <span class="k">by</span> <span class="k">method</span> ZCL_QC_APP_DATA=&<span class="k">gt</span>;get_qpct_data;
+<span class="ln">10</span></code></pre>
+</div>
+
+</section>
+
+    
+<section id="zqc-qpgt-cds">
+  <h2><span class="num">13</span> CDS View · ZQC_QPGT_CDS</h2>
+  
+<p>Exposes QC catalog groups (<code>QPGR</code>) from the corresponding table function, used to populate catalog-group dropdowns/filters in the QC app.</p>
+
+<div class="editor">
+  <div class="editor-tab">
+    <span class="dot"></span>
+    <span class="fname">ZQC_QPGT_CDS.ddls.asddls</span>
+    <span class="badge">CDS View</span>
+  </div>
+  <pre class="code"><code><span class="ln">1</span><span <span class="k">class</span>="a">@AbapCatalog.viewEnhancementCategory: [#NONE]</span>
+<span class="ln">2</span><span <span class="k">class</span>="a">@AccessControl.authorizationCheck: #NOT_REQUIRED</span>
+<span class="ln">3</span><span <span class="k">class</span>="a">@EndUserText.label: &#x27;CDS <span class="k">View</span> <span class="k">for</span> QPGR Catalog <span class="k">Group</span>&#x27;</span>
+<span class="ln">4</span><span <span class="k">class</span>="a">@Metadata.ignorePropagatedAnnotations: true</span>
+<span class="ln">5</span><span <span class="k">class</span>="a">@ObjectModel.usageType:{</span>
+<span class="ln">6</span>    serviceQuality: #X,
+<span class="ln">7</span>    sizeCategory: #S,
+<span class="ln">8</span>    dataClass: #MIXED
+<span class="ln">9</span>}
+<span class="ln">10</span><span class="k">define</span> <span class="k">view</span> <span class="k">entity</span> ZQC_QPGT_CDS
+<span class="ln">11</span>  <span class="k">as</span> <span class="k">select</span> <span class="k">from</span> ZQC_QPGT_TF
+<span class="ln">12</span>{
+<span class="ln">13</span>  <span class="k">key</span> codegruppe,
+<span class="ln">14</span>      kurztext
+<span class="ln">15</span>}
+<span class="ln">16</span></code></pre>
+</div>
+
+</section>
+
+    
+<section id="security">
+  <h2><span class="num">14</span> Security &amp; Access Notes</h2>
+  
+<div class="card">
+  <p style="margin:0 0 14px">
+    This is a personal engineering record, kept for future reference — not a public spec.
+    A few redactions were made to the code below before it went into this document:
+  </p>
+  <div class="card-grid">
+    <div class="field"><div class="k">Removed</div><div class="v">All individual names — developer, team lead, functional lead, and inline "added by" comment attributions</div></div>
+    <div class="field"><div class="k">Masked</div><div class="v">The hardcoded business-partner code, replaced everywhere with <code>&lt;PARTNER_CODE&gt;</code></div></div>
+    <div class="field"><div class="k">Masked</div><div class="v">The hardcoded contractor/company literal, replaced with <code>&lt;CONTRACTOR_NAME&gt;</code></div></div>
+    <div class="field"><div class="k">Not present</div><div class="v">No real API base URL — it's resolved at runtime via <code>ZCLQC_ADMIN::get_base_url()</code>, never hardcoded in this class</div></div>
+  </div>
+  <p><b>Before you push this anywhere</b> (even a private repo), it's worth a final pass to check for:</p>
+  <ul>
+    <li><b>Endpoints, hosts, and credentials</b> — this codebase reads its API endpoint from a config class at runtime rather than hardcoding it, which is good practice; make sure that stays true of anything you add later, and never paste a real URL, token, or API key into documentation like this.</li>
+    <li><b>Business-identifying constants</b> — any other hardcoded partner/customer codes, plant codes, or company names living in config tables, selection-screen defaults, or CDS filters. Two were masked here; scan for others if you add more objects to this doc.</li>
+    <li><b>Live data</b> — nothing in this document is a data export; all field values and log rows are structural/illustrative. Keep it that way — don't paste real equipment numbers, customer names, or ZPM_QC_LOG rows in here.</li>
+    <li><b>Company IP policy</b> — even with names and endpoints stripped, check your employer's policy on keeping structural code samples in a personal or private repository. Most companies are fine with this for a developer's own reference, but it's worth confirming rather than assuming.</li>
+  </ul>
+</div>
+
+</section>
+
+    
+<section id="glossary">
+  <h2><span class="num">15</span> Field Glossary</h2>
+  
+<div class="card-grid">
+  <div class="field"><div class="k">J_3GHBEST</div><div class="v">Equipment history / rental object table</div></div>
+  <div class="field"><div class="k">J_3GBELP</div><div class="v">Shipment (rental) document items</div></div>
+  <div class="field"><div class="k">J_3GLVART</div><div class="v">Activity type — 03 Available, 92 Fitness/Idle, 93 QC Failed, 95 Under Idle Inspection</div></div>
+  <div class="field"><div class="k">TIDNR</div><div class="v">Asset / equipment tag ID</div></div>
+  <div class="field"><div class="k">ZPM_QC_LOG</div><div class="v">Custom audit table for every processing attempt</div></div>
+  <div class="field"><div class="k">/SAPCEM/SHIPDOC_CHANGE</div><div class="v">Rental/shipment document change BAPI (SAP CEM)</div></div>
+</div>
+
+</section>
+
+
+    <footer>
+      Personal project documentation — generated for internal reference and version control. Not an official Anthropic or SAP document.
+    </footer>
+  </main>
+</div>
+
+</body>
+</html>
